@@ -1,6 +1,7 @@
 # Bloqueio de auditorias legadas
 **/scripts/audit/**
 **/aurora_audit.ps1
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -144,25 +145,26 @@ config/settings.local.toml
 /frontend/node_modules/
 aurora-knowledge-base/
 
+# ===== Bloco unificado (resolução de conflito hotfix/docparser-hf01 ↔ main) =====
+
 # Certificados corporativos (manter apenas o .example versionado)
 .devcontainer/certs/corp.crt
 
-# Arquivos de configuração locais
+# Arquivos de configuração locais e padrões de env (mantém exemplos versionados)
 .env
+.env.*
+!.env.example
+!.env.aura.example
 
 # Relatórios de Análise de Segurança
 secrets_*.md
 secrets_*.txt
 
-# Aurora Crawler POC outputs
+# Aurora Crawler / Data POCs e artefatos
+artifacts/
+*.jsonl
 data/outputs/
 .tmp.driveupload/
 
-# Extra safety: ignore nested .git metadata directories accidentally committed
+# Extra safety: ignore nested .git metadata directories acidentalmente incluídos
 **/*.git/**
-
-# Env patterns: keep examples but ignore real envs
-.env
-.env.*
-!.env.example
-!.env.aura.example
