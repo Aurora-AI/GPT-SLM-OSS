@@ -33,14 +33,14 @@ jobs:
         run: |
           # Se existir services/qdrant/Dockerfile, usa build; senão, segue com a imagem padrão do compose
           if [ -f services/qdrant/Dockerfile ]; then
-            docker compose build qdrant
+            docker compose build aurora-qdrant
           else
             echo "No custom Qdrant Dockerfile found; using compose image as-is."
           fi
 
       - name: Up Qdrant
         run: |
-          docker compose up -d qdrant
+          docker compose up -d aurora-qdrant
           docker ps
 
       - name: Wait for healthy
