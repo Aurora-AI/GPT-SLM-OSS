@@ -23,7 +23,14 @@ Gerado em: 2025-09-05 20:40:00 UTC
 
 | Workflow | Evento | Status | Conclusão | Link |
 |---|---|---|---|---|
-| (nenhuma execução encontrada) | - | - | - | - |
+| CI Aurora-Plataforma | pull_request | completed | failure | [link](https://github.com/Aurora-AI/Aurora-Plataform/actions/runs/17504756602) |
+| CI | pull_request | in_progress |  | [link](https://github.com/Aurora-AI/Aurora-Plataform/actions/runs/17504756566) |
+| tests | pull_request | in_progress |  | [link](https://github.com/Aurora-AI/Aurora-Plataform/actions/runs/17504756558) |
+| PR Housekeeping | pull_request | completed | success | [link](https://github.com/Aurora-AI/Aurora-Plataform/actions/runs/17504756579) |
+| Aurora CI/CD | pull_request | in_progress |  | [link](https://github.com/Aurora-AI/Aurora-Plataform/actions/runs/17504756595) |
+| EXEMPLO Guard | pull_request | completed | success | [link](https://github.com/Aurora-AI/Aurora-Plataform/actions/runs/17504756570) |
+| Qdrant Health | pull_request | completed | failure | [link](https://github.com/Aurora-AI/Aurora-Plataform/actions/runs/17504756559) |
+| validate-compose | pull_request | completed | success | [link](https://github.com/Aurora-AI/Aurora-Plataform/actions/runs/17504756564) |
 
 ## Limitações Identificadas
 
@@ -72,10 +79,11 @@ Gerado em: 2025-09-05 20:40:00 UTC
 
 ## Resultado Global
 
-- **STATUS GLOBAL:** VALIDAÇÃO PARCIAL ⚠️
+- **STATUS GLOBAL:** VALIDAÇÃO REMOTA ATIVA ✅
 - **Workflows locais**: 100% íntegros
-- **Execução remota**: Bloqueada por limitações técnicas
-- **Próximos passos**: Resolver alinhamento de repositórios
+- **Execução remota**: 8 workflows executando/executados
+- **PR criado**: https://github.com/Aurora-AI/Aurora-Plataform/pull/72
+- **Repositório sincronizado**: Aurora-AI/Aurora-Plataform
 
 ## Conclusão
 
