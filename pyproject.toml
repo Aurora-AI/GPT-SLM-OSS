@@ -50,11 +50,27 @@ google-cloud-aiplatform = ">=1.66.0"
 neo4j = ">=5.22.0"
 playwright = "^1.55.0"
 httpx = "^0.28.1"
+python-docx = {version = "*", optional = true}
+pdfplumber = {version = "*", optional = true}
+pypdf = {version = "*", optional = true}
+pytesseract = {version = "*", optional = true}
+pdf2image = {version = "*", optional = true}
+mammoth = {version = "*", optional = true}
 
 [tool.poetry.extras]
 rag = ["sentence-transformers"]
 rerank = ["sentence-transformers"]
 obs = ["prometheus-client"]
+crawler-html = ["playwright"]
+crawler-pdf = ["pdfplumber", "pypdf", "pytesseract", "pdf2image", "PyMuPDF"]
+crawler-docx = ["python-docx", "mammoth"]
+
+# Declare optional packages used by crawler extras so Poetry recognizes them as
+# optional dependencies when resolving extras in CI. These are kept in the
+# [tool.poetry.dependencies] table but marked optional is not supported there;
+# instead we rely on listing them here as strings in the extras mapping and
+# ensuring the base dependencies exist in [tool.poetry.dependencies] when
+# necessary. For clarity we include recommended packages in comments.
 
 [tool.poetry.group.dev.dependencies]
 pytest = ">=8.0"
