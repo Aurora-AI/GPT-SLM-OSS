@@ -43,21 +43,22 @@ jobs:
           docker compose up -d aurora-qdrant
           docker ps
 
-      - name: Wait for healthy
+      - name: Wait for Qdrant readiness (HTTP)
         run: |
           set -e
           ATTEMPTS=40
           SLEEP=5
-          NAME="aurora-qdrant"
+          URL="http://localhost:6333/readyz"
           for i in $(seq 1 $ATTEMPTS); do
-            STATUS=$(docker inspect -f '{{.State.Health.Status}}' "$NAME" 2>/dev/null || echo "starting")
-            echo "Attempt $i/$ATTEMPTS: $STATUS"
-            if [ "$STATUS" = "healthy" ]; then
-              break
+            echo "Attempt $i/$ATTEMPTS: checking $URL"
+            if curl -fsS "$URL" >/dev/null 2>&1; then
+              echo "Qdrant ready"
+              exit 0
             fi
             sleep $SLEEP
           done
-          test "$STATUS" = "healthy"
+          echo "Qdrant did not become ready after $((ATTEMPTS*SLEEP)) seconds"
+          exit 1
 
       - name: Hit /collections
         run: |
