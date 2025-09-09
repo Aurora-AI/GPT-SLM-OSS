@@ -1,1 +1,1 @@
-"""Package marker for src/aurora/api"""
+# Aurora API module

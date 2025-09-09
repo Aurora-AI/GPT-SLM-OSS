@@ -8,30 +8,34 @@ version = "1.0.0"
 description = "Plataforma unificada para os serviços Aurora."
 authors = ["Equipe Aurora <dev@aurora.ai>"]
 readme = "README.md"
-packages = [{ include = "aurora_platform" }]
+packages = [{ include = "aurora", from = "src" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
 
 [tool.poetry.dependencies]
 python = ">=3.11,<4.0"
-fastapi = ">=0.110.0"
+fastapi = "^0.111"
+uvicorn = "^0.30"
+pydantic = "^2.7"
+numpy = "^1.26"
+qdrant-client = "^1.9"
 sqlmodel = ">=0.0.16"
 alembic = ">=1.13"
-uvicorn = ">=0.29.0"
-pydantic = ">=2.0.0"
 dynaconf = ">=3.2.4"
 passlib = {extras = ["bcrypt"], version = ">=1.7.4"}
 python-jose = {extras = ["cryptography"], version = ">=3.3.0"}
 redis = ">=4.5.5"
-qdrant-client = ">=1.15.0"
 langchain = ">=0.2.0"
 langchain-google-vertexai = ">=1.0.3"
 langchain-openai = ">=0.1.8"
 langchain-deepseek = ">=0.0.2"
-sentence-transformers = "*"
 PyMuPDF = "*"
 openai = "*"
 pyotp = "*"
 qrcode = {extras = ["pil"], version = "*"}
-firebase-admin = "==6.5.0" # Versão travada para compatibilidade
+firebase-admin = "==6.5.0"
 requests = "^2.32.4"
 sentry-sdk = "^2.0.0"
 pydantic-settings = "^2.10.1"
@@ -43,6 +47,11 @@ tenacity = "^9.1.2"
 google-cloud-aiplatform = ">=1.66.0"
 neo4j = ">=5.22.0"
 
+[tool.poetry.extras]
+rag = ["sentence-transformers>=3.0"]
+rerank = ["sentence-transformers>=3.0"]  # CrossEncoder
+obs = ["prometheus-client>=0.20"]
+
 [tool.poetry.group.dev.dependencies]
 pytest = ">=8.0"
 pytest-asyncio = ">=0.23"
@@ -52,3 +61,6 @@ black = "*"
 toml = "*"
 sqlalchemy = "^2.0.43"
 aiosqlite = "^0.21.0"
+
+[tool.ruff]
+select = ["E","F","I"]
