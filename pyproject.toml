@@ -53,7 +53,7 @@ httpx = "^0.28.1"
 
 [tool.poetry.extras]
 rag = ["sentence-transformers"]
-rerank = ["sentence-transformers"]  # CrossEncoder
+rerank = ["sentence-transformers"]
 obs = ["prometheus-client"]
 
 [tool.poetry.group.dev.dependencies]
