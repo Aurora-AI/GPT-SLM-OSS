@@ -1,15 +1,18 @@
 name: CI Aurora-Crawler
 
-'on':
+on:
   pull_request:
     paths:
       - 'aurora-crawler/**'
+      - '.github/workflows/ci_crawler.yml'
   push:
+    branches:
+      - main
     paths:
       - 'aurora-crawler/**'
 
 jobs:
-  call-template:
+  call-ci-template:
     uses: ./.github/workflows/_ci_template.yml
     with:
       service_name: aurora-crawler

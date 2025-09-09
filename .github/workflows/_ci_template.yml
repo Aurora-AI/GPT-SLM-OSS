@@ -1,36 +1,43 @@
-name: CI Template
+name: CI Template Reutilizável
 
-'on':
+on:
   workflow_call:
     inputs:
       service_name:
         required: true
         type: string
+      python-version:
+        required: false
+        type: string
+        default: '3.11'
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Checkout do código
         uses: actions/checkout@v4
-      - name: Git submodules (init/update)
-        run: |
-          git submodule sync --recursive
-          git submodule update --init --recursive
-      - name: Set up Python
+        with:
+          submodules: 'recursive'
+
+      - name: Configurar Python ${{ inputs.python-version }}
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - name: Install dependencies
+          python-version: ${{ inputs.python-version }}
+
+      - name: Instalar Poetry e dependências
         run: |
           pip install poetry
           poetry install --no-interaction
-      - name: Run tests
+
+      - name: Rodar Lint com Ruff
         run: |
-          pytest || true
-      - name: Lint
+          poetry run ruff check .
+
+      - name: Rodar Testes com Pytest
         run: |
-          ruff check . || true
-      - name: Report status
+          poetry run pytest
+
+      - name: Reportar status em caso de falha
         if: failure()
-        run: echo "Build or tests failed for ${{ inputs.service_name }}"
+        run: echo "CI falhou para o serviço - ${{ inputs.service_name }}"
