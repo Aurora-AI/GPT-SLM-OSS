@@ -26,27 +26,10 @@ jobs:
         run: |
           poetry run pytest -q --ignore=tests/connectors/
 
-  poc-connector-tests:
-    name: (POC) Testes do Conector TCU RN
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Instalar Poetry
-        run: pipx install poetry
-      - name: Instalar dependências
-        run: poetry install --no-interaction
-      - name: Rodar testes do conector TCE RN
-        env:
-          PYTHONPATH: .
-          TESTING: "1"
-        run: |
-          poetry run pytest -q tests/connectors/test_connector_tce_rn.py
+  # POC connector tests removed per OS-TEC-20250910-002
 
   datajud-integration-tests:
+    name: Testes de Integração DataJud
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'test-integration') }}
     steps:
