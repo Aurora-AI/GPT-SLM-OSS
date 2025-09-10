@@ -1,10 +1,14 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 # reaproveita as classes do loader
 from src.hrm.hrm_loader import RuleSet, load_rules
+
+# Diretório base seguro para regras HRM
+SECURE_HRM_BASE_DIR = Path("src/hrm").resolve()
 
 
 def _matches(facts: Dict[str, Any], conditions: Dict[str, Any]) -> bool:
@@ -26,6 +30,20 @@ def _explain(rule_id: str, conditions: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _validate_rules_path(rules_path: str) -> str:
+    """Valida caminho de regras para prevenir path traversal."""
+    rules_path_obj = Path(rules_path).resolve()
+    
+    # Verifica se o caminho está dentro do diretório base seguro
+    if not str(rules_path_obj).startswith(str(SECURE_HRM_BASE_DIR)):
+        raise ValueError(f"Tentativa de path traversal detectada: {rules_path}")
+    
+    if not rules_path_obj.exists():
+        raise FileNotFoundError(f"Arquivo de regras não encontrado: {rules_path}")
+    
+    return str(rules_path_obj)
+
+
 def evaluate(
     facts: Dict[str, Any],
     rule_set_path: str | None = None,
@@ -35,17 +53,18 @@ def evaluate(
     - facts: dicionário de fatos de entrada.
     - rule_set_path: caminho do arquivo YAML; se None, usa HRM_DEFAULT_RULESET.
     """
-    rules_path = rule_set_path or os.getenv(
-        "HRM_DEFAULT_RULESET", "src/hrm/rules/sample_rules.yaml")
+    rules_path = rule_set_path or os.getenv("HRM_DEFAULT_RULESET", "src/hrm/rules/sample_rules.yaml")
 
-    # If the rules_path is not found as given, try resolving relative to this package
-    if not os.path.exists(rules_path):
-        pkg_root = os.path.dirname(__file__)
-        alt = os.path.join(pkg_root, "rules", os.path.basename(rules_path))
-        if os.path.exists(alt):
-            rules_path = alt
+    # Validação segura do caminho
+    try:
+        validated_path = _validate_rules_path(rules_path)
+    except (ValueError, FileNotFoundError):
+        # Fallback seguro: tenta encontrar no diretório de regras padrão
+        pkg_root = Path(__file__).parent
+        alt_path = pkg_root / "rules" / Path(rules_path).name
+        validated_path = _validate_rules_path(str(alt_path))
 
-    rs: RuleSet = load_rules(rules_path)
+    rs: RuleSet = load_rules(validated_path)
 
     matched: List[Tuple[str, Dict[str, Any], Dict[str, Any]]] = []
     for r in rs.rules:

@@ -2,29 +2,45 @@ import json
 import logging
 import os
 import subprocess
+from pathlib import Path
 from typing import List
 
 from aurora_platform.services.audio_transcription_service import (
     AudioTranscriptionService,
 )
 
+# Diretório base seguro para operações de arquivo
+SECURE_BASE_DIR = Path("data").resolve()
+
 logger = logging.getLogger(__name__)
 
 
 class YoutubeTranscriptExtractionService:
     def __init__(self, project_name: str, ordem_servico_id: str):
-        self.project_name = project_name
-        self.ordem_servico_id = ordem_servico_id
-        self.workspace_dir = os.path.join(
-            "data", "projetos", project_name, "youtube", ordem_servico_id
-        )
+        self.project_name = self._validate_path_component(project_name)
+        self.ordem_servico_id = self._validate_path_component(ordem_servico_id)
+        self.workspace_dir = self._create_secure_workspace_dir(project_name, ordem_servico_id)
         os.makedirs(self.workspace_dir, exist_ok=True)
         self.fallback_report = []
         # Compatibilidade com testes: caminhos esperados
         self.video_urls_file = os.path.join(self.workspace_dir, "video_urls.txt")
-        self.fallback_report_file = os.path.join(
-            self.workspace_dir, "fallback_report.json"
-        )
+        self.fallback_report_file = os.path.join(self.workspace_dir, "fallback_report.json")
+
+    def _validate_path_component(self, component: str) -> str:
+        """Valida componente de caminho para prevenir path traversal."""
+        if not component or ".." in component or "/" in component or "\\" in component:
+            raise ValueError(f"Componente de caminho inválido: {component}")
+        return component
+
+    def _create_secure_workspace_dir(self, project_name: str, ordem_servico_id: str) -> str:
+        """Cria diretório de workspace de forma segura."""
+        workspace_path = SECURE_BASE_DIR / "projetos" / project_name / "youtube" / ordem_servico_id
+        
+        # Verifica se o caminho resolvido está dentro do diretório base seguro
+        if not str(workspace_path.resolve()).startswith(str(SECURE_BASE_DIR)):
+            raise ValueError(f"Tentativa de path traversal detectada: {workspace_path}")
+        
+        return str(workspace_path)
 
     def discover_video_urls(self, channel_url: str) -> List[str]:
         """Usa yt-dlp para listar todas as URLs dos vídeos do canal."""
@@ -42,9 +58,7 @@ class YoutubeTranscriptExtractionService:
             with open(output_path, "w", encoding="utf-8") as f:
                 for url in urls:
                     f.write(url + "\n")
-            logger.info(
-                f"[OS-{self.ordem_servico_id}] {len(urls)} URLs salvas em {output_path}"
-            )
+            logger.info(f"[OS-{self.ordem_servico_id}] {len(urls)} URLs salvas em {output_path}")
             return urls
         except subprocess.CalledProcessError as e:
             logger.error(f"[OS-{self.ordem_servico_id}] Erro yt-dlp: {e.stderr}")
@@ -64,10 +78,8 @@ class YoutubeTranscriptExtractionService:
         }
         for url in video_urls:
             video_id = url.split("v=")[-1] if "v=" in url else url.split("/")[-1]
-            log_path = os.path.join(self.workspace_dir, f"transcript_{video_id}.log")
-            transcript_txt_path = os.path.join(
-                self.workspace_dir, f"transcript_{video_id}.txt"
-            )
+            log_path = self._secure_join(self.workspace_dir, f"transcript_{video_id}.log")
+            transcript_txt_path = self._secure_join(self.workspace_dir, f"transcript_{video_id}.txt")
 
             try:
                 cmd = [
@@ -82,15 +94,13 @@ class YoutubeTranscriptExtractionService:
                     os.path.join(self.workspace_dir, "%(id)s.%(ext)s"),
                     url,
                 ]
-                logger.info(
-                    f"[OS-{self.ordem_servico_id}] Baixando legendas: {' '.join(cmd)}"
-                )
+                logger.info(f"[OS-{self.ordem_servico_id}] Baixando legendas: {' '.join(cmd)}")
                 subprocess.run(cmd, capture_output=True, text=True, check=True)
 
                 transcript = ""
                 found = False
                 for lang in ["pt", "pt-BR", "en"]:
-                    srt_try = os.path.join(self.workspace_dir, f"{video_id}.{lang}.srt")
+                    srt_try = self._secure_join(self.workspace_dir, f"{video_id}.{lang}.srt")
                     if os.path.exists(srt_try):
                         with open(srt_try, "r", encoding="utf-8") as f:
                             transcript = self.srt_to_text(f.read())
@@ -102,14 +112,10 @@ class YoutubeTranscriptExtractionService:
                     with open(transcript_txt_path, "w", encoding="utf-8") as f:
                         f.write(transcript)
                     summary["success"] += 1
-                    self._log(
-                        log_path, "success", url, "Transcrição extraída com sucesso."
-                    )
+                    self._log(log_path, "success", url, "Transcrição extraída com sucesso.")
                 else:
                     # Fallback para áudio
-                    logger.warning(
-                        f"[OS-{self.ordem_servico_id}] Sem legendas em {url}, iniciando fallback por áudio."
-                    )
+                    logger.warning(f"[OS-{self.ordem_servico_id}] Sem legendas em {url}, iniciando fallback por áudio.")
                     summary["fallback"] += 1
                     transcript = AudioTranscriptionService().transcribe_audio(url)
                     if transcript:
@@ -123,12 +129,8 @@ class YoutubeTranscriptExtractionService:
                         )
                     else:
                         summary["failed"] += 1
-                        self.fallback_report.append(
-                            {"video_url": url, "status": "failed"}
-                        )
-                        self._log(
-                            log_path, "failed", url, "Transcrição falhou totalmente."
-                        )
+                        self.fallback_report.append({"video_url": url, "status": "failed"})
+                        self._log(log_path, "failed", url, "Transcrição falhou totalmente.")
             except Exception as e:
                 logger.error(f"[OS-{self.ordem_servico_id}] Falha no vídeo {url}: {e}")
                 summary["failed"] += 1
@@ -158,6 +160,19 @@ class YoutubeTranscriptExtractionService:
             if not line.strip().isdigit() and "-->" not in line:
                 text_lines.append(line.strip())
         return " ".join(text_lines).replace("  ", " ")
+
+    def _secure_join(self, base_dir: str, filename: str) -> str:
+        """Junta caminhos de forma segura prevenindo path traversal."""
+        if ".." in filename or "/" in filename or "\\" in filename:
+            raise ValueError(f"Nome de arquivo inválido: {filename}")
+        
+        full_path = Path(base_dir) / filename
+        base_resolved = Path(base_dir).resolve()
+        
+        if not str(full_path.resolve()).startswith(str(base_resolved)):
+            raise ValueError(f"Tentativa de path traversal detectada: {filename}")
+        
+        return str(full_path)
 
     def _log(self, log_path, status, url, message):
         with open(log_path, "a", encoding="utf-8") as logf:
