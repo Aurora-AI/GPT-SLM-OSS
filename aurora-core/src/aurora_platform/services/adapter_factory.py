@@ -6,6 +6,7 @@ from .llm_adapters import (
     ILLMAdapter,
     VertexAIAdapter,
 )
+from aurora_platform.core.security import require_permission
 
 
 class AdapterFactory:
@@ -15,7 +16,10 @@ class AdapterFactory:
     """
 
     @staticmethod
-    def create_adapter(provider_name: str) -> ILLMAdapter:
+    def create_adapter(provider_name: str, user_context=None) -> ILLMAdapter:
+        # Verificação de autorização explícita
+        if not user_context or not require_permission(user_context, "adapter:create"):
+            raise PermissionError("Acesso negado: permissão 'adapter:create' requerida")
         provider_name = provider_name.lower()
         if provider_name == "google":
             return VertexAIAdapter()

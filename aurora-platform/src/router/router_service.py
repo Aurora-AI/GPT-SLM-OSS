@@ -1,6 +1,7 @@
 import asyncio
 import importlib
 import logging
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -12,6 +13,15 @@ from pydantic import BaseModel, Field
 logging.basicConfig(level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("aurora.router")
+
+
+def _sanitize_for_log(value: str) -> str:
+    """Sanitiza strings para prevenir log injection."""
+    if not isinstance(value, str):
+        value = str(value)
+    # Remove caracteres de controle e quebras de linha
+    return re.sub(r'[\r\n\t\x00-\x1f\x7f-\x9f]', '_', value)
+
 
 app = FastAPI(title="AuroraRouter Capabilities API")
 
@@ -118,8 +128,8 @@ async def invoke(req: InvokeRequest):
 
     log.info(
         "Invocando capability id=%s transport=%s timeout=%.3fs",
-        req.capability_id,
-        transport,
+        _sanitize_for_log(req.capability_id),
+        _sanitize_for_log(transport or ""),
         timeout_sec,
     )
 
