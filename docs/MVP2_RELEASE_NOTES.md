@@ -11,7 +11,7 @@ Sistema de Memória Ativa completo com RAG, reranking, observabilidade e operaç
 - ✅ Fallbacks offline (hash-based embeddings, in-memory store)
 - ✅ Suporte Qdrant + fallback in-memory
 
-### F2: Reranker + Filtros + Highlights  
+### F2: Reranker + Filtros + Highlights
 - ✅ CrossEncoder para reranking (com fallback léxico)
 - ✅ Filtros por metadados (igualdade simples)
 - ✅ Sistema de highlights com detecção de termos
@@ -37,14 +37,14 @@ Sistema de Memória Ativa completo com RAG, reranking, observabilidade e operaç
 - `POST /api/v1/memory/index` - Indexação de documentos
 - `GET /api/v1/memory/health` - Health check com SLO
 
-### Observabilidade  
+### Observabilidade
 - `GET /metrics` - Métricas Prometheus
 - `GET /api/v1/metrics/snapshot` - Métricas JSON
 
 ### Admin (requer `AURORA_SNAPSHOT_ENABLE=1`)
 - `POST /api/v1/memory/admin/backfill` - Ingestão em lote
 - `POST /api/v1/memory/admin/snapshot` - Backup vetores
-- `POST /api/v1/memory/admin/restore` - Restore vetores  
+- `POST /api/v1/memory/admin/restore` - Restore vetores
 - `POST /api/v1/memory/admin/retention` - Limpeza TTL
 
 ## 🔧 Configuração
@@ -101,7 +101,7 @@ curl -s localhost:8080/api/v1/memory/health
 
 ### SLO Padrão
 - P50 ≤ 0.8s
-- P95 ≤ 2.5s  
+- P95 ≤ 2.5s
 - Taxa de erro < 2%
 
 ### Métricas Disponíveis

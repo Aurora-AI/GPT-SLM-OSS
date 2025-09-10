@@ -20,7 +20,7 @@ jobs:
           BRANCH: ${{ github.event.inputs.branch }}
         run: |
           echo "Aplicando regras de proteção para o branch '${BRANCH}'..."
-          
+
           gh api \
             --method PUT \
             -H "Accept: application/vnd.github+json" \
@@ -33,5 +33,5 @@ jobs:
             -F "required_status_checks[checks][1][context]=CI Aurora-Crawler / call-ci-template / build-and-test" \
             -F "required_status_checks[checks][2][context]=tests / unit-tests" \
             -F "required_status_checks[checks][3][context]=Qdrant Health / health-check"
-          
+
           echo "Regras de proteção atualizadas com sucesso."

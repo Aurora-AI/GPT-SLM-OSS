@@ -1,7 +1,7 @@
 # OS-MVP-20250906-002 - CONCLUÍDA ✅
 
 **Título:** MVP 2 - Memória Ativa com RAG, Reranker, Observabilidade e Hardening
-**Executor:** Amazon Q  
+**Executor:** Amazon Q
 **Data de Conclusão:** 2025-01-27
 **Status:** ✅ CONCLUÍDA COM SUCESSO
 
@@ -21,7 +21,7 @@ MVP 2 executado com sucesso em 4 fases incrementais, entregando sistema completo
 - Filtros por metadados, highlights de termos
 - Scores separados (vector + rerank)
 
-### ✅ F3: Observabilidade & Métricas  
+### ✅ F3: Observabilidade & Métricas
 - Métricas Prometheus + JSON fallback
 - Latências por estágio, contadores de negócio
 - Endpoints `/metrics` e `/api/v1/metrics/snapshot`
@@ -45,7 +45,7 @@ MVP 2 executado com sucesso em 4 fases incrementais, entregando sistema completo
 
 ### Documentação
 - Runbook de produção completo
-- Release notes detalhadas  
+- Release notes detalhadas
 - Configuração e validação
 
 ## Validação Final
@@ -60,7 +60,7 @@ curl -s localhost:8080/api/v1/memory/health
 # ✅ {"status": "green", ...}
 
 # Métricas
-curl -s localhost:8080/api/v1/metrics/snapshot  
+curl -s localhost:8080/api/v1/metrics/snapshot
 # ✅ {"counters": {...}, "latency_recent": {...}}
 ```
 
