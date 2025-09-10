@@ -403,7 +403,6 @@ def test_client_pagination(monkeypatch):
                     def test_client_pagination(monkeypatch):
                         # Força o client do conector a usar o MockTransport
                         transport = MockTransport()
-                        import backend.app.connectors.tce_rn.client as c_mod
 
                         # FakeClient implements the older test surface used previously
                         class FakeClient:
