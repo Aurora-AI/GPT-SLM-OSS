@@ -4,12 +4,13 @@ Servidor DeepSeek R1 simples usando FastAPI e transformers
 Compatível com OpenAI API para integração com Aurora
 """
 
+import logging
 import os
+from typing import Any, Dict, List, Optional
+
 import uvicorn
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from typing import List, Optional, Dict, Any
-import logging
 
 # Configurar logging
 logging.basicConfig(level=logging.INFO)

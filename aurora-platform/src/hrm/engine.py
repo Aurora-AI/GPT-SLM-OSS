@@ -1,9 +1,10 @@
 from __future__ import annotations
+
 import os
 from typing import Any, Dict, List, Tuple
 
 # reaproveita as classes do loader
-from src.hrm.hrm_loader import load_rules, RuleSet
+from src.hrm.hrm_loader import RuleSet, load_rules
 
 
 def _matches(facts: Dict[str, Any], conditions: Dict[str, Any]) -> bool:

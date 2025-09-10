@@ -1,12 +1,14 @@
 from __future__ import annotations
+
 import json
 import os
-from typing import Dict, Any
+from typing import Any, Dict
+
+from aurora_platform.modules.crawler.chunking import policies as chunk_policies
+from aurora_platform.modules.crawler.chunking.splitter import split_markdown
+from aurora_platform.modules.crawler.ingestion.dedupe import compute_id
 from aurora_platform.modules.crawler.ingestion.metadata import CanonicalMetadata
 from aurora_platform.modules.crawler.ingestion.normalizer import to_markdown
-from aurora_platform.modules.crawler.ingestion.dedupe import compute_id
-from aurora_platform.modules.crawler.chunking.splitter import split_markdown
-from aurora_platform.modules.crawler.chunking import policies as chunk_policies
 
 
 def run_ingestion(

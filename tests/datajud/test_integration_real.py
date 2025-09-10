@@ -21,7 +21,6 @@ from pathlib import Path
 
 import pytest
 
-
 # Skip all tests in this module by default (require network)
 pytestmark = pytest.mark.skipif(
     os.getenv("NO_NET", "1") == "1" or os.getenv("ALLOW_NET", "0") == "0",

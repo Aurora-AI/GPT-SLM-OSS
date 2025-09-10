@@ -1,4 +1,4 @@
-from .models import IngestedDocument, AskRequest, RetrievedChunk, AskResponse
+from .models import AskRequest, AskResponse, IngestedDocument, RetrievedChunk
 
 __all__ = [
     "IngestedDocument",

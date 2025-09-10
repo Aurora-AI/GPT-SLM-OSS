@@ -1,8 +1,8 @@
 """Helper script to exercise help flags of local sample scripts for make test-help.
 Runs quietly and exits 0 even if individual helpers fail (to match previous behavior).
 """
-import sys
 import os
+import sys
 
 PY = sys.executable
 for p in ("normalizer.py", "normalizer.py", "chunker.py"):

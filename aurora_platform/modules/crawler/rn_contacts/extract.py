@@ -1,6 +1,8 @@
 from __future__ import annotations
-from typing import Dict, Any, Iterable, Tuple
-from .config import EMAIL_RE, NAME_HINT_RE, KEYWORDS_BY_CATEGORY, ALLOWED_SUFFIXES, DISALLOW_PERSONAL
+
+from typing import Any, Dict, Iterable, Tuple
+
+from .config import ALLOWED_SUFFIXES, EMAIL_RE, KEYWORDS_BY_CATEGORY, NAME_HINT_RE
 
 PERSONAL_PROVIDERS = ("gmail.com", "hotmail.com", "outlook.com", "yahoo.com", "icloud.com")
 

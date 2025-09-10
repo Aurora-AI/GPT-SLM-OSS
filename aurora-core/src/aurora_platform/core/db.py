@@ -1,9 +1,12 @@
 from __future__ import annotations
+
 from typing import AsyncGenerator
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
-from sqlmodel import SQLModel
+
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.pool import StaticPool
+from sqlmodel import SQLModel
+
 from .settings import settings
 
 Base = declarative_base()

@@ -8,15 +8,10 @@ Tests help functionality and basic operations without making actual API calls.
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from unittest.mock import MagicMock, patch
-
-import pytest
-
 
 # Path to the aurora-poc/datajud directory
 DATAJUD_DIR = Path(__file__).parent.parent.parent / "aurora-poc" / "datajud"

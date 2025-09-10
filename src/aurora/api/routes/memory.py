@@ -1,5 +1,7 @@
 from __future__ import annotations
+
 from fastapi import APIRouter
+
 from aurora.memory.models import AskRequest, AskResponse, IngestedDocument
 from aurora.memory.rag_pipeline import ask, index_document
 

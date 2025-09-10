@@ -1,6 +1,7 @@
 """Minimal CLI for the crawler module (Fase 9 skeleton)."""
-from pathlib import Path
 import argparse
+from pathlib import Path
+
 from .pipeline import run_ingestion
 
 

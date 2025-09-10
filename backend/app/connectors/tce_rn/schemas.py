@@ -1,7 +1,9 @@
 from __future__ import annotations
-from typing import Optional, List, Literal
-from pydantic import BaseModel, Field, StrictStr, StrictFloat
+
 from datetime import date, datetime
+from typing import List, Literal, Optional
+
+from pydantic import BaseModel, Field, StrictFloat, StrictStr
 
 
 class RawApiExpense(BaseModel):

@@ -1,6 +1,9 @@
 from __future__ import annotations
-from typing import Dict, Any, List
-import yaml, hashlib, os
+
+import os
+from typing import Any, Dict
+
+import yaml
 
 REQUIRED_ROOT_KEYS = ["mission_id", "objective", "topics", "entities"]
 ALLOWED_OBJECTIVES = {"licitacoes", "estrutura_setorial", "legislacao", "ppp", "contatos"}

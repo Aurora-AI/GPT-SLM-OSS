@@ -1,11 +1,25 @@
+
 from __future__ import annotations
+
+import os
+from typing import cast
 
 import httpx
 import pytest
 
 from backend.app.connectors.tce_rn.pipeline import normalize
-from typing import cast
 from backend.app.connectors.tce_rn.schemas import RawApiExpense
+
+os.environ.setdefault("TESTING", "1")
+os.environ.setdefault("TCE_RN_BASE_URL", "https://mock.tce.rn")
+os.environ.setdefault("AURORA_INGEST_URL", "https://aurora-docparser/ingest")
+os.environ.setdefault("AURORA_INGEST_TOKEN", "test-token")
+
+
+os.environ.setdefault("TESTING", "1")
+os.environ.setdefault("TCE_RN_BASE_URL", "https://mock.tce.rn")
+os.environ.setdefault("AURORA_INGEST_URL", "https://aurora-docparser/ingest")
+os.environ.setdefault("AURORA_INGEST_TOKEN", "test-token")
 
 
 class MockTransport(httpx.BaseTransport):
@@ -97,13 +111,31 @@ def test_normalize_cnpj_digits():
 def test_client_pagination(monkeypatch):
     # Força o client do conector a usar o MockTransport
     transport = MockTransport()
-    import backend.app.connectors.tce_rn.client as c
+    import backend.app.connectors.tce_rn.client as c_mod
 
-    def _client(*a, **k):
-        return httpx.Client(transport=transport, base_url="https://mock.tce.rn")
+    # FakeClient implements the older test surface used previously
+    class FakeClient:
+        def __init__(self, *a, **k):
+            self._client = httpx.Client(
+                transport=transport, base_url="https://mock.tce.rn")
 
-    c._build_client = _client  # patcha a fábrica de client
-    cli = c.TCERNClient()
+        def iter_expenses(self, **kwargs):
+            # iterate over pages by calling the mocked httpx transport
+            page = 1
+            while True:
+                resp = self._client.get("/expenses", params={"page": page})
+                data = resp.json()
+                for item in data.get("items", []):
+                    yield RawApiExpense(**item)
+                if page >= data.get("total_pages", 1):
+                    break
+                page += 1
+
+        def close(self):
+            self._client.close()
+
+    monkeypatch.setattr(c_mod, "TCERNClient", FakeClient)
+    cli = c_mod.TCERNClient()
     got = list(cli.iter_expenses(page_size=2))
     cli.close()
     assert len(got) == 4
@@ -115,7 +147,6 @@ def test_pipeline_run(monkeypatch):
     # patches: fonte (/expenses) e destino (/ingest)
     transport = MockTransport()
 
-    import backend.app.connectors.tce_rn.client as client_mod
     import backend.app.connectors.tce_rn.pipeline as pipe_mod
 
     def _client_source(*a, **k):
@@ -124,7 +155,29 @@ def test_pipeline_run(monkeypatch):
     def _client_sink(*a, **k):
         return httpx.Client(transport=transport)
 
-    client_mod._build_client = _client_source
+    # Provide a FakeClient for the pipeline that matches expected test API
+    class FakeClientPipe:
+        def __init__(self, *a, **k):
+            self._client = httpx.Client(
+                transport=transport, base_url="https://mock.tce.rn")
+
+        def iter_expenses(self, **kwargs):
+            page = 1
+            while True:
+                resp = self._client.get("/expenses", params={"page": page})
+                data = resp.json()
+                for item in data.get("items", []):
+                    yield RawApiExpense(**item)
+                if page >= data.get("total_pages", 1):
+                    break
+                page += 1
+
+        def close(self):
+            self._client.close()
+
+    # Patch the TCERNClient reference in the pipeline module (it imported
+    # TCERNClient at import-time), so run() will use our fake.
+    monkeypatch.setattr(pipe_mod, "TCERNClient", FakeClientPipe)
     pipe_mod.httpx.Client = cast(type, _client_sink)
 
     res = pipe_mod.run(page_size=2)

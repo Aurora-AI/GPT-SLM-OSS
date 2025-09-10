@@ -1,6 +1,6 @@
+import re
 from dataclasses import dataclass, field  # noqa: F401 (reservado p/ fut.)
 from typing import List, Pattern
-import re
 
 USER_AGENT = "AuroraCrawler/1.0 (+https://aurora.example)"
 

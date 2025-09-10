@@ -1,9 +1,10 @@
 from __future__ import annotations
+
 import json
 import re
+from collections import defaultdict
 from datetime import datetime
 from typing import Any, Dict, List
-from collections import defaultdict
 
 
 def mock_llm_call(model_name: str, prompt: str) -> str:

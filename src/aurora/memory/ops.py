@@ -1,8 +1,13 @@
 from __future__ import annotations
-import json, os, time, glob
-from typing import Dict, Any, List, Optional
+
+import glob
+import json
+import os
+import time
+from typing import Any, Dict, List
+
 from aurora.memory.models import IngestedDocument
-from aurora.memory.rag_pipeline import index_document, _DOCS_COLL, _CHUNKS_COLL, _EMB, _get_client
+from aurora.memory.rag_pipeline import _CHUNKS_COLL, _DOCS_COLL, _EMB, _get_client, index_document
 
 ISO = "%Y-%m-%dT%H:%M:%SZ"
 

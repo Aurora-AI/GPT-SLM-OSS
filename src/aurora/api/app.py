@@ -1,9 +1,12 @@
 from __future__ import annotations
+
 from fastapi import FastAPI
+
+from .routes import admin_memory as admin_routes
+from .routes import health as health_routes
 from .routes import memory as memory_routes
 from .routes import metrics as metrics_routes
-from .routes import health as health_routes
-from .routes import admin_memory as admin_routes
+
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Aurora API")

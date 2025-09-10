@@ -11,9 +11,9 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from typing import Any, Dict, List, Optional
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 
 def chunk_text(
@@ -160,7 +160,6 @@ def chunk_normalized_record(
     """
     # Import normalize_text_content function
     import importlib.util
-    import sys
     
     # Get normalizer module path
     current_dir = Path(__file__).parent

@@ -1,6 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
+
 from aurora.api.app import create_app
+
 
 @pytest.mark.smoke
 def test_memory_health_slo_smoke():

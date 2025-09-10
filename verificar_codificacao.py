@@ -1,4 +1,5 @@
 import os
+
 import chardet
 
 # Caminho do projeto
@@ -24,4 +25,5 @@ for raiz, _, arquivos in os.walk(caminho_projeto):
             caminho_completo = os.path.join(raiz, arquivo)
             codificacao = verificar_codificacao(caminho_completo)
             if codificacao != "utf-8":
-                print(f"[ALERTA] {caminho_completo} está codificado como {codificacao}")
+                print(
+                    f"[ALERTA] {caminho_completo} está codificado como {codificacao}")

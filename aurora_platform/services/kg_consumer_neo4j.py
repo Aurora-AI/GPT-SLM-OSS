@@ -1,7 +1,8 @@
-from confluent_kafka import Consumer
-from py2neo import Graph
 import json
 import os
+
+from confluent_kafka import Consumer
+from py2neo import Graph
 
 BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "localhost:9092")
 NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")

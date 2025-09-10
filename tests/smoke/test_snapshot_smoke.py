@@ -1,6 +1,8 @@
-import os, tempfile, pytest
+import pytest
 from fastapi.testclient import TestClient
+
 from aurora.api.app import create_app
+
 
 @pytest.mark.smoke
 def test_snapshot_endpoint_guard_and_json():
@@ -13,7 +15,7 @@ def test_snapshot_endpoint_guard_and_json():
 @pytest.mark.smoke
 def test_snapshot_offline_direct_call(tmp_path):
     # chama função direto (sem rota) para validar offline
-    from aurora.memory.ops import snapshot_to_jsonl, restore_from_jsonl, backfill_from_dir
+    from aurora.memory.ops import backfill_from_dir, restore_from_jsonl, snapshot_to_jsonl
     d = tmp_path / "bf"; d.mkdir()
     (d / "a.txt").write_text("texto A", encoding="utf-8")
     (d / "b.txt").write_text("texto B", encoding="utf-8")

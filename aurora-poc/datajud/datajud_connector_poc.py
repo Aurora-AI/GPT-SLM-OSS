@@ -12,7 +12,8 @@ import argparse
 import json
 import os
 import sys
-from typing import Any, Dict, List, Optional, Iterator
+from typing import Any, Dict, Iterator, Optional
+
 import httpx
 
 

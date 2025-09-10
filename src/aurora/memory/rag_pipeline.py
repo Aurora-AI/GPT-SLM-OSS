@@ -1,14 +1,15 @@
 from __future__ import annotations
+
 import os
 import re
 import time
-from typing import Dict, List, Any, Tuple
+from typing import Any, Dict, List, Tuple
 
-from aurora.memory.models import IngestedDocument, AskRequest, AskResponse, RetrievedChunk
 from aurora.memory.embeddings import EmbeddingsBackend
+from aurora.memory.models import AskRequest, AskResponse, IngestedDocument, RetrievedChunk
 from aurora.memory.qdrant_client import AuroraVectorClient
 from aurora.memory.reranker import RerankerBackend
-from aurora.obs.metrics import Timer, inc_request, inc_docs, inc_chunks, observe_total
+from aurora.obs.metrics import Timer, inc_chunks, inc_docs, inc_request, observe_total
 
 _EMB_MODEL = os.getenv("AURORA_EMBED_MODEL") or None
 _QDRANT_URL = os.getenv("QDRANT_URL") or None

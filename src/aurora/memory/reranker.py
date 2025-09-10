@@ -1,7 +1,8 @@
 # pyright: reportMissingImports=false
 from __future__ import annotations
-from typing import List, Optional
+
 import re
+from typing import List, Optional
 
 try:
     # CrossEncoder está no sentence-transformers

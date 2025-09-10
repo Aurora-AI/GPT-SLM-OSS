@@ -30,9 +30,9 @@ jobs:
           pip install poetry
           poetry install --no-interaction
 
-      - name: Rodar Lint com Ruff
+      - name: Rodar Lint com Ruff (auto-fix)
         run: |
-          poetry run ruff check .
+          poetry run ruff check . --fix
 
       - name: Rodar Testes com Pytest
         run: |

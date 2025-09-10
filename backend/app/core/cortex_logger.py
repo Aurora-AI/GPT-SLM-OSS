@@ -1,10 +1,11 @@
 """Logger para gravar execuções de Ordens de Serviço no cortex.db"""
 from __future__ import annotations
-from pathlib import Path
-import sqlite3
+
 import logging
-from typing import Optional
+import sqlite3
 import subprocess
+from pathlib import Path
+from typing import Optional
 
 logger = logging.getLogger(__name__)
 

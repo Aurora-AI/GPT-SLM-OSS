@@ -3,16 +3,23 @@ import os
 import signal
 import sys
 import time
-from typing import List, Dict, Optional
+from typing import Dict, List, Optional
 
 from confluent_kafka import Consumer, KafkaException
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from aurora_platform.consumers.config import (
-    KAFKA_BOOTSTRAP, KAFKA_GROUP_ID, KAFKA_TOPIC,
-    DATABASE_URL, NEO4J_URI, NEO4J_USER, NEO4J_PASS,
-    POLL_TIMEOUT_S, BATCH_SIZE, LOG_EVERY_N
+    BATCH_SIZE,
+    DATABASE_URL,
+    KAFKA_BOOTSTRAP,
+    KAFKA_GROUP_ID,
+    KAFKA_TOPIC,
+    LOG_EVERY_N,
+    NEO4J_PASS,
+    NEO4J_URI,
+    NEO4J_USER,
+    POLL_TIMEOUT_S,
 )
 from aurora_platform.db.repo_pilares import upsert_pilar_basico
 

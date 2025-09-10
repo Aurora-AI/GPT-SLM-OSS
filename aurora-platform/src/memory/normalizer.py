@@ -1,5 +1,5 @@
 import re
-from typing import Dict, Any
+from typing import Any, Dict
 
 WHITESPACE_RE = re.compile(r"\s+")
 

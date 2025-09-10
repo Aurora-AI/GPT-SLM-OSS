@@ -4,13 +4,13 @@ Provides POST /ingest and GET /chunks/{doc_id} endpoints.
 """
 from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException
-from fastapi import Body
 # fastapi.responses.JSONResponse not used in this minimal router
 from typing import List
 
-from .models import IngestRequest, IngestResult, Chunk
+from fastapi import Body, FastAPI, HTTPException
+
 from .docling_pipeline import run_pipeline
+from .models import Chunk, IngestRequest, IngestResult
 
 app = FastAPI(title="aurora.ingest")
 
@@ -27,8 +27,8 @@ async def ingest(req: IngestRequest = Body(...)) -> IngestResult:
         raise HTTPException(status_code=400, detail=str(e))
     # load chunks from index fallback file to memory so GET /chunks works in MVP
     # naive load: read /tmp/aurora_ingest/aurora_docs.jsonl and filter by doc_id
-    from pathlib import Path
     import json
+    from pathlib import Path
     path = Path('/tmp/aurora_ingest/aurora_docs.jsonl')
     chunks = []
     if path.exists():

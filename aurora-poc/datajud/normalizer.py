@@ -12,7 +12,7 @@ import argparse
 import json
 import sys
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Iterator, Union
+from typing import Any, Dict
 
 
 def normalize_process_record(raw_process: Dict[str, Any]) -> Dict[str, Any]:

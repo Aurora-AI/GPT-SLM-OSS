@@ -1,14 +1,15 @@
 # Vector Store implementation using Qdrant
 
 from typing import Any, Dict, List, Optional
+
 from qdrant_client import QdrantClient
 from qdrant_client.http.models import (
+    Distance,
+    FieldCondition,
+    Filter,
+    MatchValue,
     PointStruct,
     VectorParams,
-    Distance,
-    Filter,
-    FieldCondition,
-    MatchValue,
 )
 
 

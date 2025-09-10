@@ -5,9 +5,9 @@ import importlib
 import os
 from typing import Any, Dict, List, Optional
 
-from .schemas import ExpenseRecord, IngestEnvelope, RawApiExpense
-from .config import AURORA_INGEST_TOKEN, AURORA_INGEST_URL
 from .client import TCERNClient
+from .config import AURORA_INGEST_TOKEN, AURORA_INGEST_URL
+from .schemas import ExpenseRecord, IngestEnvelope, RawApiExpense
 
 # Use a local proxy for httpx so tests can monkeypatch `pipe_mod.httpx.Client`
 # without mutating the global httpx module.

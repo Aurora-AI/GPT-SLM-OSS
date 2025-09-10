@@ -1,9 +1,10 @@
-from confluent_kafka import Consumer, KafkaException
-from py2neo import Graph
+import hashlib
 import json
 import os
 import time
-import hashlib
+
+from confluent_kafka import Consumer, KafkaException
+from py2neo import Graph
 
 BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "localhost:9092")
 NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")

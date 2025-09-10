@@ -1,7 +1,8 @@
 import os
 from typing import List
-from sentence_transformers import SentenceTransformer
+
 import numpy as np
+from sentence_transformers import SentenceTransformer
 
 _MODEL = None
 _MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME",

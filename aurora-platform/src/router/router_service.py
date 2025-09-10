@@ -1,12 +1,12 @@
-from pydantic import BaseModel, Field
-from typing import Any, Dict, List, Optional
-import logging
-import importlib
 import asyncio
+import importlib
+import logging
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 import yaml
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
 
 # --- logging simples (stdout) ---
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")

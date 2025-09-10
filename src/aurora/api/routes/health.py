@@ -1,10 +1,13 @@
 from __future__ import annotations
-from fastapi import APIRouter
-from aurora.obs.metrics import snapshot_json, recent_percentile
-from aurora.memory.models import IngestedDocument, AskRequest
-from aurora.memory.rag_pipeline import index_document, ask
 
-import os, uuid
+import os
+import uuid
+
+from fastapi import APIRouter
+
+from aurora.memory.models import AskRequest, IngestedDocument
+from aurora.memory.rag_pipeline import ask, index_document
+from aurora.obs.metrics import snapshot_json
 
 router = APIRouter(tags=["health"])
 

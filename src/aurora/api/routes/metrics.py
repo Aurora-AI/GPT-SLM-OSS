@@ -1,5 +1,7 @@
 from __future__ import annotations
+
 from fastapi import APIRouter, Response
+
 from aurora.obs.metrics import prometheus_payload, snapshot_json
 
 router = APIRouter(tags=["metrics"])

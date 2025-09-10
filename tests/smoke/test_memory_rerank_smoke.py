@@ -2,8 +2,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from aurora.api.app import create_app
-from aurora.memory.rag_pipeline import index_document
 from aurora.memory.models import IngestedDocument
+from aurora.memory.rag_pipeline import index_document
+
 
 @pytest.mark.smoke
 def test_memory_ask_rerank_filters_highlights_smoke():

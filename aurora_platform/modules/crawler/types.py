@@ -1,5 +1,6 @@
 from __future__ import annotations
-from typing import TypedDict, Dict, Any, Protocol
+
+from typing import Any, Dict, Protocol, TypedDict
 
 
 class LoadedDocument(TypedDict):

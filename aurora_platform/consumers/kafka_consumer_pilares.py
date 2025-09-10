@@ -9,9 +9,7 @@ from sqlalchemy.orm import Session
 
 # DB sync helper
 from aurora_platform.core.db_legacy import SessionLocal
-from aurora_platform.models import (
-    PilarAntropologia, PilarPsicologia, PilarVendas, PilarEstatistica
-)
+from aurora_platform.models import PilarAntropologia, PilarEstatistica, PilarPsicologia, PilarVendas
 
 # ========= helpers =========
 
@@ -29,7 +27,6 @@ NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
 NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "password")
 
 try:
-    from neo4j import GraphDatabase   # opcional
     HAS_NEO4J = True
 except Exception:
     HAS_NEO4J = False

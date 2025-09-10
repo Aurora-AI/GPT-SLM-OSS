@@ -11,7 +11,7 @@ except Exception:  # módulo não existe? tente cliente atual
     try:
         # Caso a impl real esteja em outro nome, ajuste aqui:
         from .client_impl import TCERNClient  # noqa: F401
-    except Exception as e:
+    except Exception:
         # Fallback mínimo para não quebrar import; falha apenas em runtime.
         class TCERNClient:  # type: ignore
             def __init__(self, *args, **kwargs):

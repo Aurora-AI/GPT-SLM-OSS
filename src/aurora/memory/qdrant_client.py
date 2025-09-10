@@ -1,6 +1,7 @@
 # pyright: reportMissingImports=false
 from __future__ import annotations
-from typing import List, Dict, Any, Optional
+
+from typing import Any, Dict, List, Optional
 
 try:
     import numpy as np  # type: ignore
@@ -9,7 +10,7 @@ except Exception:
 
 try:
     from qdrant_client import QdrantClient as _QdrantClient  # type: ignore
-    from qdrant_client.http.models import PointStruct, Distance, VectorParams  # type: ignore
+    from qdrant_client.http.models import Distance, PointStruct, VectorParams  # type: ignore
 except Exception:
     _QdrantClient = None  # type: ignore
 

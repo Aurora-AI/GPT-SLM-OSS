@@ -1,7 +1,9 @@
 from __future__ import annotations
-import httpx
+
 from tempfile import NamedTemporaryFile
-from pathlib import Path
+
+import httpx
+
 from ..types import LoadedDocument
 
 

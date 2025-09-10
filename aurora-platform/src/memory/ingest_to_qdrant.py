@@ -3,17 +3,16 @@ import json
 import os
 import uuid
 from pathlib import Path
-from typing import Dict, Any, List, Tuple
+from typing import Any, Dict, List, Tuple
 
+from docx import Document
+from pypdf import PdfReader
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as qm
 
-from src.memory.embeddings import encode_texts
-from src.memory.normalizer import normalize_text, extract_metadata_from_datajud
 from src.memory.chunker import split_into_chunks
-
-from pypdf import PdfReader
-from docx import Document
+from src.memory.embeddings import encode_texts
+from src.memory.normalizer import extract_metadata_from_datajud, normalize_text
 
 DEFAULT_SOURCE = os.getenv("DEFAULT_SOURCE", "DataJud")
 DEFAULT_JUR = os.getenv("DEFAULT_JURISDICAO", "")

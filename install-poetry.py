@@ -25,7 +25,6 @@ For full documentation, visit https://python-poetry.org/docs/#installation.
 """
 import sys
 
-
 # Eager version check so we fail nicely before possible syntax errors
 if sys.version_info < (3, 6):  # noqa: UP036
     sys.stdout.write("Poetry installer requires Python 3.6 or newer to run!\n")
@@ -40,16 +39,12 @@ import shutil
 import subprocess
 import sysconfig
 import tempfile
-
-from contextlib import closing
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from functools import cmp_to_key
 from io import UnsupportedOperation
 from pathlib import Path
 from typing import Optional
-from urllib.request import Request
-from urllib.request import urlopen
-
+from urllib.request import Request, urlopen
 
 SHELL = os.getenv("SHELL", "")
 WINDOWS = sys.platform.startswith("win") or (sys.platform == "cli" and os.name == "nt")

@@ -30,7 +30,6 @@ async def crawl(*, seeds, out_dir: str, mission: dict, dry_run: bool = True):
     try:
         if dry_run:
             import json
-            import os
             import pathlib
 
             outp = pathlib.Path(out_dir)

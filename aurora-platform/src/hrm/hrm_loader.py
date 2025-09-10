@@ -1,7 +1,8 @@
 import argparse
+from typing import List, Optional
+
 import yaml
 from pydantic import BaseModel, Field, ValidationError
-from typing import List, Optional
 
 
 class Rule(BaseModel):

@@ -1,16 +1,18 @@
 from __future__ import annotations
-import os
-import uuid
+
 import hashlib
 import logging
-from typing import Optional, List
-from fastapi import FastAPI, Depends, HTTPException, Form, Header
+import os
+import uuid
+from typing import List, Optional
+
+from fastapi import Depends, FastAPI, Form, Header, HTTPException
 from fastapi.responses import PlainTextResponse
-from pydantic import BaseModel
 from prometheus_fastapi_instrumentator import Instrumentator
+from pydantic import BaseModel
 
 from aurora_platform.modules.rag.indexer.qdrant_indexer import QdrantIndexer
-from aurora_platform.modules.rag.search.hybrid import HybridSearchService, Hit
+from aurora_platform.modules.rag.search.hybrid import Hit, HybridSearchService
 from aurora_platform.modules.rag.search.reranker import CrossEncoderReranker
 
 log = logging.getLogger("rag-api")

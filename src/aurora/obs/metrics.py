@@ -1,13 +1,18 @@
 # pyright: reportMissingImports=false
 from __future__ import annotations
-import os, time, math
-from typing import Any, Dict, Optional, Tuple, List
+
+import math
+import os
+import time
+from typing import Any, Dict, List, Optional, Tuple
 
 METRICS_ENABLED = os.getenv("AURORA_METRICS_ENABLED", "1") not in ("0", "false", "False")
 
 # Tentativa de Prometheus; se não houver, usamos store em memória
 try:
-    from prometheus_client import Counter as _PCounter, Histogram as _PHistogram, CollectorRegistry, CONTENT_TYPE_LATEST, generate_latest  # type: ignore
+    from prometheus_client import CONTENT_TYPE_LATEST, CollectorRegistry, generate_latest
+    from prometheus_client import Counter as _PCounter  # type: ignore
+    from prometheus_client import Histogram as _PHistogram
     _PROM = True
 except Exception:
     _PROM = False
