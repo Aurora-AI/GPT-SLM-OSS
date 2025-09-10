@@ -14,11 +14,11 @@ def upsert_pilar_basico(db: Session, payload: Dict):
     Se você quiser usar tabelas específicas por pilar, crie funções irmãs.
     """
     pilar = payload.get("name") or payload["slug"]
-    fonte = payload.get("fonte", "unknown")
     orig = "kafka:PILAR_UPSERT"
 
     # Cria a tabela se não existir (só por robustez; ideal é Alembic)
-    db.execute(text("""
+    db.execute(
+        text("""
     CREATE TABLE IF NOT EXISTS pilares_docs (
         id SERIAL PRIMARY KEY,
         pilar TEXT NOT NULL,
@@ -27,16 +27,20 @@ def upsert_pilar_basico(db: Session, payload: Dict):
         versao TEXT,
         texto_full TEXT
     )
-    """))
+    """)
+    )
 
     # Upsert simplificado: insert "log" resumido (idempotência lógica no Neo4j)
-    db.execute(text("""
+    db.execute(
+        text("""
         INSERT INTO pilares_docs (pilar, documento, origem, versao, texto_full)
         VALUES (:pilar, :documento, :origem, :versao, :texto_full)
-    """), {
-        "pilar": pilar,
-        "documento": f"upsert:{payload['slug']}",
-        "origem": orig,
-        "versao": payload.get("ts"),
-        "texto_full": ""
-    })
+    """),
+        {
+            "pilar": pilar,
+            "documento": f"upsert:{payload['slug']}",
+            "origem": orig,
+            "versao": payload.get("ts"),
+            "texto_full": "",
+        },
+    )

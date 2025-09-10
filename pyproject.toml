@@ -37,7 +37,7 @@ PyMuPDF = "*"
 openai = "*"
 pyotp = "*"
 qrcode = {extras = ["pil"], version = "*"}
-firebase-admin = "==6.5.0"
+
 requests = "^2.32.4"
 sentry-sdk = "^2.0.0"
 pydantic-settings = "^2.10.1"

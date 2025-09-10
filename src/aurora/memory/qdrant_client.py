@@ -26,14 +26,16 @@ class _InMemoryStore:
     def search(self, query: List[float], top_k: int = 5) -> List[Dict[str, Any]]:
         def score(v: List[float]) -> float:
             if np is not None:
-                a = np.array(query); b = np.array(v)
+                a = np.array(query)
+                b = np.array(v)
                 denom = float((np.linalg.norm(a) * np.linalg.norm(b)) or 1.0)
                 return float(a.dot(b) / denom)
             # fallback sem numpy
             import math
-            dot = sum(x*y for x, y in zip(query, v))
-            na = math.sqrt(sum(x*x for x in query)) or 1.0
-            nb = math.sqrt(sum(x*x for x in v)) or 1.0
+
+            dot = sum(x * y for x, y in zip(query, v))
+            na = math.sqrt(sum(x * x for x in query)) or 1.0
+            nb = math.sqrt(sum(x * x for x in v)) or 1.0
             return dot / (na * nb)
 
         ranked = sorted(self.points, key=lambda p: score(p["vector"]), reverse=True)

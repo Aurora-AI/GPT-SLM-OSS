@@ -5,6 +5,7 @@ wraps a real `langgraph` client when available, or a lightweight fallback
 implementation when not installed. The goal is to centralize LangGraph
 compatibility work for the v0.6.5 upgrade.
 """
+
 from __future__ import annotations
 
 import importlib.util

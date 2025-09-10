@@ -44,6 +44,7 @@ def get_model_for(pilar: str):
         return PilarEstatistica
     raise ValueError(f"Pilar inválido: {pilar}")
 
+
 # ========= persistência =========
 
 
@@ -52,8 +53,7 @@ def upsert_pilar(db: Session, payload: Dict[str, Any]) -> None:
     Model = get_model_for(pilar)
 
     # chave natural: pilar_id
-    obj = db.query(Model).filter(Model.pilar_id ==
-                                 payload["pilar_id"]).one_or_none()
+    obj = db.query(Model).filter(Model.pilar_id == payload["pilar_id"]).one_or_none()
     if obj is None:
         obj = Model(pilar_id=payload["pilar_id"])
         db.add(obj)
@@ -85,14 +85,17 @@ def _merge_pilar_node(tx, payload: Dict[str, Any]):
         p.ref = $referencia_url,
         p.versao = $versao
     """
-    tx.run(cypher, **{
-        "pilar_id": payload["pilar_id"],
-        "pilar": payload["pilar"],
-        "titulo": payload.get("titulo"),
-        "fonte": payload.get("fonte"),
-        "referencia_url": payload.get("referencia_url"),
-        "versao": payload.get("versao", 1),
-    })
+    tx.run(
+        cypher,
+        **{
+            "pilar_id": payload["pilar_id"],
+            "pilar": payload["pilar"],
+            "titulo": payload.get("titulo"),
+            "fonte": payload.get("fonte"),
+            "referencia_url": payload.get("referencia_url"),
+            "versao": payload.get("versao", 1),
+        },
+    )
 
 
 def build_dlq_producer() -> Optional[Producer]:
@@ -110,11 +113,10 @@ def send_to_dlq(p: Optional[Producer], msg, reason: str):
         p.produce(
             topic=DLQ_TOPIC,
             key=msg.key(),
-            value=json.dumps({
-                "reason": reason,
-                "payload": json.loads(msg.value().decode("utf-8")) if msg.value() else None
-            }).encode("utf-8"),
-            headers=[("dlq_reason", reason.encode("utf-8"))]
+            value=json.dumps(
+                {"reason": reason, "payload": json.loads(msg.value().decode("utf-8")) if msg.value() else None}
+            ).encode("utf-8"),
+            headers=[("dlq_reason", reason.encode("utf-8"))],
         )
         p.flush(5)
     except Exception as e:
@@ -122,13 +124,15 @@ def send_to_dlq(p: Optional[Producer], msg, reason: str):
 
 
 def run():
-    consumer = Consumer({
-        "bootstrap.servers": BOOTSTRAP,
-        "group.id": GROUP_ID,
-        "auto.offset.reset": "earliest",
-        "enable.auto.commit": False,
-        "max.poll.interval.ms": 900000
-    })
+    consumer = Consumer(
+        {
+            "bootstrap.servers": BOOTSTRAP,
+            "group.id": GROUP_ID,
+            "auto.offset.reset": "earliest",
+            "enable.auto.commit": False,
+            "max.poll.interval.ms": 900000,
+        }
+    )
     consumer.subscribe([TOPIC])
 
     dlq_producer = build_dlq_producer()
@@ -136,11 +140,10 @@ def run():
     neo_driver = None
     if not SKIP_NEO4J and HAS_NEO4J:
         from neo4j import GraphDatabase
-        neo_driver = GraphDatabase.driver(
-            NEO4J_URL, auth=(NEO4J_USER, NEO4J_PASSWORD))
 
-    print(
-        f"[START] Consuming {TOPIC} @ {BOOTSTRAP} (group={GROUP_ID}) | SKIP_NEO4J={SKIP_NEO4J}")
+        neo_driver = GraphDatabase.driver(NEO4J_URL, auth=(NEO4J_USER, NEO4J_PASSWORD))
+
+    print(f"[START] Consuming {TOPIC} @ {BOOTSTRAP} (group={GROUP_ID}) | SKIP_NEO4J={SKIP_NEO4J}")
 
     try:
         while True:
@@ -179,13 +182,11 @@ def run():
                     attempt += 1
                     if attempt > MAX_RETRIES:
                         print(f"[DLQ][MAX_RETRIES] key={key} err={e}")
-                        send_to_dlq(dlq_producer, msg,
-                                    f"processing_error:{type(e).__name__}")
+                        send_to_dlq(dlq_producer, msg, f"processing_error:{type(e).__name__}")
                         consumer.commit(message=msg, asynchronous=False)
                         break
                     sleep_ms = RETRY_BASE_MS * (2 ** (attempt - 1))
-                    print(
-                        f"[RETRY {attempt}/{MAX_RETRIES}] key={key} in {sleep_ms}ms err={e}")
+                    print(f"[RETRY {attempt}/{MAX_RETRIES}] key={key} in {sleep_ms}ms err={e}")
                     time.sleep(sleep_ms / 1000.0)
 
     except KeyboardInterrupt:

@@ -1,15 +1,12 @@
-from fastapi.testclient import TestClient
-
 from aurora_platform.main import app
+from fastapi.testclient import TestClient
 
 client = TestClient(app)
 
 
 def test_login_success():
     """Test successful login"""
-    response = client.post(
-        "/auth/token", data={"username": "admin", "password": "secret"}
-    )
+    response = client.post("/auth/token", data={"username": "admin", "password": "secret"})
     assert response.status_code == 200
     data = response.json()
     assert "access_token" in data
@@ -19,9 +16,7 @@ def test_login_success():
 
 def test_login_invalid_credentials():
     """Test login with invalid credentials"""
-    response = client.post(
-        "/auth/token", data={"username": "invalid", "password": "wrongpassword"}
-    )
+    response = client.post("/auth/token", data={"username": "invalid", "password": "wrongpassword"})
     assert response.status_code == 401
     assert "Incorrect username or password" in response.json()["detail"]
 
@@ -35,9 +30,7 @@ def test_protected_endpoint_without_token():
 def test_protected_endpoint_with_token():
     """Test accessing protected endpoint with valid token"""
     # First login to get token
-    login_response = client.post(
-        "/auth/token", data={"username": "admin", "password": "secret"}
-    )
+    login_response = client.post("/auth/token", data={"username": "admin", "password": "secret"})
     token = login_response.json()["access_token"]
 
     # Then access protected endpoint

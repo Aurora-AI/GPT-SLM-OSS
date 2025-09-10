@@ -3,6 +3,7 @@
 This implementation keeps external dependencies minimal and provides placeholders
 for embedding and Qdrant indexing so tests can run with mocks.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -44,14 +45,12 @@ def chunk_text(md: str, doc_id: str, max_chars: int = 1000) -> List[Chunk]:
         cur.append(w)
         if len(" ".join(cur)) > max_chars:
             txt = " ".join(cur)
-            chunks.append(Chunk(id=str(uuid.uuid4()),
-                          doc_id=doc_id, order=order, text=txt))
+            chunks.append(Chunk(id=str(uuid.uuid4()), doc_id=doc_id, order=order, text=txt))
             order += 1
             cur = []
     if cur:
         txt = " ".join(cur)
-        chunks.append(Chunk(id=str(uuid.uuid4()),
-                      doc_id=doc_id, order=order, text=txt))
+        chunks.append(Chunk(id=str(uuid.uuid4()), doc_id=doc_id, order=order, text=txt))
     return chunks
 
 
@@ -74,8 +73,7 @@ def index_qdrant(chunks: Iterable[Chunk], vectors: List[List[float]], collection
     path = os.path.join(_INDEX_DIR, f"{collection}.jsonl")
     with open(path, "a", encoding="utf-8") as fh:
         for c, v in zip(chunks, vectors):
-            rec = {"id": c.id, "doc_id": c.doc_id,
-                   "order": c.order, "text": c.text, "vector": v}
+            rec = {"id": c.id, "doc_id": c.doc_id, "order": c.order, "text": c.text, "vector": v}
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
@@ -97,8 +95,7 @@ def run_pipeline(source_url: Optional[str] = None, file_b64: Optional[str] = Non
 # --- Backwards-compatible parsing API (DocQuality + parse_*) ---
 
 # Thresholds configuráveis (reuse env vars if present)
-_MIN_CHARS_PER_PAGE = int(
-    os.getenv("AURORA_DOC_QUAL_MIN_CHARS_PER_PAGE", "200"))
+_MIN_CHARS_PER_PAGE = int(os.getenv("AURORA_DOC_QUAL_MIN_CHARS_PER_PAGE", "200"))
 _MIN_TOTAL_CHARS = int(os.getenv("AURORA_DOC_QUAL_MIN_TOTAL", "500"))
 
 
@@ -150,13 +147,10 @@ def _try_docling_parse_pdf(path: str) -> Dict[str, Any]:
 
 
 def assess_quality(doc: Dict[str, Any]) -> DocQuality:
-    pages = doc.get("metadata", {}).get(
-        "page_count") or len(doc.get("pages") or [])
+    pages = doc.get("metadata", {}).get("page_count") or len(doc.get("pages") or [])
     total_chars = len(doc.get("text") or "")
     avg = float(total_chars) / float(pages or 1)
-    suspect = (avg < _MIN_CHARS_PER_PAGE) or (
-        total_chars < _MIN_TOTAL_CHARS and pages >= 2
-    )
+    suspect = (avg < _MIN_CHARS_PER_PAGE) or (total_chars < _MIN_TOTAL_CHARS and pages >= 2)
     reason = []
     if avg < _MIN_CHARS_PER_PAGE:
         reason.append(f"avg_chars_pp<{_MIN_CHARS_PER_PAGE}")

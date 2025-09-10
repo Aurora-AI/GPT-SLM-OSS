@@ -10,6 +10,7 @@ class MissingDependencyError(RuntimeError):
 def _ensure_playwright():
     try:
         from playwright.sync_api import sync_playwright  # type: ignore
+
         return sync_playwright
     except Exception as e:
         raise MissingDependencyError(

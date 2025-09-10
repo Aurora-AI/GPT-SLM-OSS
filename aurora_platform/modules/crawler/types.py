@@ -9,5 +9,4 @@ class LoadedDocument(TypedDict):
 
 
 class LoaderProtocol(Protocol):
-    def load(self, *, source: str, content_type: str |
-             None = None) -> LoadedDocument: ...
+    def load(self, *, source: str, content_type: str | None = None) -> LoadedDocument: ...

@@ -33,14 +33,14 @@ def _explain(rule_id: str, conditions: Dict[str, Any]) -> Dict[str, Any]:
 def _validate_rules_path(rules_path: str) -> str:
     """Valida caminho de regras para prevenir path traversal."""
     rules_path_obj = Path(rules_path).resolve()
-    
+
     # Verifica se o caminho está dentro do diretório base seguro
     if not str(rules_path_obj).startswith(str(SECURE_HRM_BASE_DIR)):
         raise ValueError(f"Tentativa de path traversal detectada: {rules_path}")
-    
+
     if not rules_path_obj.exists():
         raise FileNotFoundError(f"Arquivo de regras não encontrado: {rules_path}")
-    
+
     return str(rules_path_obj)
 
 

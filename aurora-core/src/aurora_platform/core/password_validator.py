@@ -9,9 +9,7 @@ def validate_password_strength(password: str) -> tuple[bool, List[str]]:
     errors = []
 
     if len(password) < settings.MIN_PASSWORD_LENGTH:
-        errors.append(
-            f"Password must be at least {settings.MIN_PASSWORD_LENGTH} characters long"
-        )
+        errors.append(f"Password must be at least {settings.MIN_PASSWORD_LENGTH} characters long")
 
     if settings.REQUIRE_UPPERCASE and not re.search(r"[A-Z]", password):
         errors.append("Password must contain at least one uppercase letter")
@@ -22,9 +20,7 @@ def validate_password_strength(password: str) -> tuple[bool, List[str]]:
     if settings.REQUIRE_NUMBERS and not re.search(r"\d", password):
         errors.append("Password must contain at least one number")
 
-    if settings.REQUIRE_SPECIAL_CHARS and not re.search(
-        r'[!@#$%^&*(),.?":{}|<>]', password
-    ):
+    if settings.REQUIRE_SPECIAL_CHARS and not re.search(r'[!@#$%^&*(),.?":{}|<>]', password):
         errors.append("Password must contain at least one special character")
 
     # Check for common weak patterns

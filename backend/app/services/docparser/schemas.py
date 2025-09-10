@@ -51,9 +51,7 @@ class IngestRequest(BaseModel):
     Aceita URL ou upload de arquivo.
     """
 
-    url: Optional[HttpUrl] = Field(
-        None, description="URL do documento a ser processado."
-    )
+    url: Optional[HttpUrl] = Field(None, description="URL do documento a ser processado.")
 
 
 class IngestResponse(BaseModel):

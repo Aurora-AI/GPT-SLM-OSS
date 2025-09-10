@@ -1,6 +1,7 @@
 """Helper script to exercise help flags of local sample scripts for make test-help.
 Runs quietly and exits 0 even if individual helpers fail (to match previous behavior).
 """
+
 import os
 import sys
 

@@ -24,9 +24,7 @@ def test_user_model_creation():
 
 def test_user_create_schema():
     """Test UserCreate schema"""
-    user_data = UserCreate(
-        email="test@example.com", password="testpassword", full_name="Test User"
-    )
+    user_data = UserCreate(email="test@example.com", password="testpassword", full_name="Test User")
     assert user_data.email == "test@example.com"
     assert user_data.password == "testpassword"
 
@@ -47,9 +45,7 @@ def test_user_update_schema():
 
 def test_token_schema():
     """Test Token schema"""
-    token = Token(
-        access_token="test_token", token_type="bearer", refresh_token="refresh_token"
-    )
+    token = Token(access_token="test_token", token_type="bearer", refresh_token="refresh_token")
     assert token.access_token == "test_token"
     assert token.token_type == "bearer"
     assert token.refresh_token == "refresh_token"

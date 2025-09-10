@@ -37,9 +37,7 @@ class VectorStore:
         if not any(c.name == self.collection_name for c in collections):
             self.client.create_collection(
                 collection_name=self.collection_name,
-                vectors_config=VectorParams(
-                    size=self.vector_size, distance=Distance.COSINE
-                ),
+                vectors_config=VectorParams(size=self.vector_size, distance=Distance.COSINE),
             )
             print(f"Collection '{self.collection_name}' created.")
         else:
@@ -68,9 +66,7 @@ class VectorStore:
             for i in range(len(documents))
         ]
         self.client.upsert(collection_name=self.collection_name, points=points)
-        print(
-            f"Added {len(documents)} documents to the collection '{self.collection_name}'."
-        )
+        print(f"Added {len(documents)} documents to the collection '{self.collection_name}'.")
 
     def query(
         self,
@@ -84,10 +80,7 @@ class VectorStore:
         qdrant_filter = None
         if filter_metadata:
             qdrant_filter = Filter(
-                must=[
-                    FieldCondition(key=k, match=MatchValue(value=v))
-                    for k, v in filter_metadata.items()
-                ]
+                must=[FieldCondition(key=k, match=MatchValue(value=v)) for k, v in filter_metadata.items()]
             )
         results = self.client.search(
             collection_name=self.collection_name,

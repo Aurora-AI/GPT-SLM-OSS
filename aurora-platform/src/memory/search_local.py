@@ -30,11 +30,7 @@ class SearchResult(BaseModel):
 def vector_search(client: QdrantClient, query: str, k: int = 50):
     vec = encode_one(query).tolist()
     res = client.search(
-        collection_name="cases_chunks",
-        query_vector=vec,
-        limit=k,
-        with_payload=True,
-        with_vectors=False
+        collection_name="cases_chunks", query_vector=vec, limit=k, with_payload=True, with_vectors=False
     )
     # Retorna (id, score, payload, text) para uso no BM25 local
     out = []

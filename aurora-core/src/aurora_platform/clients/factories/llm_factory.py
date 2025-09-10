@@ -12,7 +12,7 @@ class LLMFactory:
         # Verificação de autorização explícita
         if not user_context or not require_permission(user_context, "llm:create"):
             raise PermissionError("Acesso negado: permissão 'llm:create' requerida")
-        
+
         if adapter_name == "phi3":
             return LLMPhi3Adapter(config)
         # Futuramente: adicionar outros adaptadores (Azure, Vertex, etc)

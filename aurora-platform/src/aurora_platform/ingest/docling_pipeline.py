@@ -5,8 +5,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Tuple
 
 # Thresholds configuráveis
-_MIN_CHARS_PER_PAGE = int(
-    os.getenv("AURORA_DOC_QUAL_MIN_CHARS_PER_PAGE", "200"))
+_MIN_CHARS_PER_PAGE = int(os.getenv("AURORA_DOC_QUAL_MIN_CHARS_PER_PAGE", "200"))
 _MIN_TOTAL_CHARS = int(os.getenv("AURORA_DOC_QUAL_MIN_TOTAL", "500"))
 
 
@@ -26,6 +25,7 @@ def _try_docling_parse_pdf(path: str) -> Dict[str, Any]:
     """
     try:
         from docling.pipeline import DocumentConverter  # type: ignore
+
         converter = DocumentConverter()
         doc = converter.convert(path)  # doc-like
         pages = []
@@ -51,13 +51,14 @@ def _try_docling_parse_pdf(path: str) -> Dict[str, Any]:
         page_count = 0
         try:
             import PyPDF2  # type: ignore
+
             with open(path, "rb") as f:
                 reader = PyPDF2.PdfReader(f)  # type: ignore
                 page_count = len(reader.pages)
                 for i, pg in enumerate(reader.pages, start=1):
                     t = pg.extract_text() or ""
                     pages.append({"page_no": i, "text": t})
-                    text_all += (t + "\n")
+                    text_all += t + "\n"
         except Exception:
             pass
         return {
@@ -70,12 +71,10 @@ def _try_docling_parse_pdf(path: str) -> Dict[str, Any]:
 
 
 def assess_quality(doc: Dict[str, Any]) -> DocQuality:
-    pages = doc.get("metadata", {}).get(
-        "page_count") or len(doc.get("pages") or [])
+    pages = doc.get("metadata", {}).get("page_count") or len(doc.get("pages") or [])
     total_chars = len(doc.get("text") or "")
     avg = float(total_chars) / float(pages or 1)
-    suspect = (avg < _MIN_CHARS_PER_PAGE) or (
-        total_chars < _MIN_TOTAL_CHARS and pages >= 2)
+    suspect = (avg < _MIN_CHARS_PER_PAGE) or (total_chars < _MIN_TOTAL_CHARS and pages >= 2)
     reason = []
     if avg < _MIN_CHARS_PER_PAGE:
         reason.append(f"avg_chars_pp<{_MIN_CHARS_PER_PAGE}")

@@ -1,12 +1,11 @@
 """Router para geração de ETP."""
 
-from fastapi import APIRouter, HTTPException
-from fastapi.responses import PlainTextResponse
-
 from aurora_platform.services.etp_generator_service import (
     ETPGeneratorService,
     ETPRequest,
 )
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import PlainTextResponse
 
 router = APIRouter(prefix="/etp", tags=["ETP Generator"])
 

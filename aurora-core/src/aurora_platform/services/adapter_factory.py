@@ -1,12 +1,13 @@
 # src/aurora_platform/services/adapter_factory.py
 
+from aurora_platform.core.security import require_permission
+
 from .llm_adapters import (
     AzureOpenAIAdapter,
     DeepSeekAdapter,
     ILLMAdapter,
     VertexAIAdapter,
 )
-from aurora_platform.core.security import require_permission
 
 
 class AdapterFactory:
@@ -29,5 +30,6 @@ class AdapterFactory:
             return DeepSeekAdapter()
         else:
             raise ValueError(
-                f"Provedor de LLM desconhecido: '{provider_name}'. Os provedores suportados são: google, azure, deepseek."
+                f"Provedor de LLM desconhecido: '{provider_name}'. "
+                f"Os provedores suportados são: google, azure, deepseek."
             )

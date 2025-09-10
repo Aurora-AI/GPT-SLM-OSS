@@ -30,9 +30,11 @@ SET rel.type = r.rel_type
 SET rel += r.properties
 """
 
+
 def event_hash(value: dict) -> str:
     """Gera hash do evento para controle de idempotência"""
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
 
 def flush_batches(consumer, entities, relations):
     """Aplica lotes no Neo4j com transação"""
@@ -54,15 +56,18 @@ def flush_batches(consumer, entities, relations):
         print(f"Batch failed: {e}")
         raise
 
+
 def run_consumer():
     """Loop principal do consumer com processamento em lote"""
-    consumer = Consumer({
-        "bootstrap.servers": BOOTSTRAP,
-        "group.id": "kg-writer-batch",
-        "auto.offset.reset": "earliest",
-        "enable.auto.commit": False,
-        "max.poll.interval.ms": 300000
-    })
+    consumer = Consumer(
+        {
+            "bootstrap.servers": BOOTSTRAP,
+            "group.id": "kg-writer-batch",
+            "auto.offset.reset": "earliest",
+            "enable.auto.commit": False,
+            "max.poll.interval.ms": 300000,
+        }
+    )
     consumer.subscribe(["kg.entity.upsert", "kg.relation.upsert"])
 
     entities, relations = [], []
@@ -103,6 +108,7 @@ def run_consumer():
         print("Shutting down...")
     finally:
         consumer.close()
+
 
 if __name__ == "__main__":
     run_consumer()

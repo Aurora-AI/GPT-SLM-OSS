@@ -86,7 +86,9 @@ def write_google_csv(out_dir: str, records: List[Dict[str, Any]]) -> str:
     return csv_path
 
 
-def write_outputs(base_dir: str, records: List[Dict[str, Any]], meta: Dict[str, Any], mission_name: Optional[str] = None) -> Dict[str, str]:
+def write_outputs(
+    base_dir: str, records: List[Dict[str, Any]], meta: Dict[str, Any], mission_name: Optional[str] = None
+) -> Dict[str, str]:
     """Write outputs in missionized structure.
 
     If mission_name is provided, outputs will be saved under data/outputs/[mission_name]/rn_contacts_<stamp>/...

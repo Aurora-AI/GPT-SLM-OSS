@@ -14,9 +14,7 @@ def generate_2fa_secret() -> str:
 
 def generate_qr_code(email: str, secret: str) -> str:
     """Generate QR code for 2FA setup"""
-    totp_uri = pyotp.totp.TOTP(secret).provisioning_uri(
-        name=email, issuer_name=settings.PROJECT_NAME
-    )
+    totp_uri = pyotp.totp.TOTP(secret).provisioning_uri(name=email, issuer_name=settings.PROJECT_NAME)
 
     qr = qrcode.QRCode(version=1, box_size=10, border=5)
     qr.add_data(totp_uri)

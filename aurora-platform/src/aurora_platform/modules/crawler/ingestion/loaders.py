@@ -8,6 +8,7 @@ from aurora_platform.ingest import docling_pipeline as dl
 def _ocr_pdf_text_llmwhisperer(path: str) -> str:
     try:
         from llmwhisperer.ocr import ocr_pdf  # type: ignore
+
         return ocr_pdf(path) or ""
     except Exception:
         pass
@@ -15,6 +16,7 @@ def _ocr_pdf_text_llmwhisperer(path: str) -> str:
     try:
         import pytesseract  # type: ignore
         from pdf2image import convert_from_path  # type: ignore
+
         pages = convert_from_path(path)
         texts: List[str] = []
         for img in pages:
@@ -37,8 +39,7 @@ def _extract_tables_pdfplumber(path: str) -> List[Dict[str, Any]]:
                 try:
                     tables = page.extract_tables() or []
                     for tb in tables:
-                        norm = [[("" if c is None else str(c))
-                                 for c in row] for row in tb]
+                        norm = [[("" if c is None else str(c)) for c in row] for row in tb]
                         out.append({"page_no": i, "table": norm})
                 except Exception:
                     continue
@@ -47,11 +48,7 @@ def _extract_tables_pdfplumber(path: str) -> List[Dict[str, Any]]:
     return out
 
 
-def _merge_results(
-    base_doc: Dict[str, Any],
-    ocr_text: Optional[str],
-    tables: List[Dict[str, Any]]
-) -> Dict[str, Any]:
+def _merge_results(base_doc: Dict[str, Any], ocr_text: Optional[str], tables: List[Dict[str, Any]]) -> Dict[str, Any]:
     result = dict(base_doc)
     if ocr_text and len(ocr_text.strip()) > len(result.get("text", "").strip()):
         result["text"] = ocr_text
@@ -71,7 +68,7 @@ def load_pdf(
     *,
     ocr_backend: Optional[Callable[[str], str]] = None,
     table_backend: Optional[Callable[[str], List[Dict[str, Any]]]] = None,
-    force_ocr: bool = False
+    force_ocr: bool = False,
 ) -> Dict[str, Any]:
     doc, quality = dl.parse_pdf(path)  # type: ignore[attr-defined]
     do_ocr = force_ocr or quality.ocr_suspect

@@ -1,4 +1,5 @@
 """Logger para gravar execuções de Ordens de Serviço no cortex.db"""
+
 from __future__ import annotations
 
 import logging
@@ -60,9 +61,7 @@ def _get_commit_hash() -> Optional[str]:
                 break
         if repo_root is None:
             repo_root = Path(__file__).resolve().parents[3]
-        res = subprocess.run(
-            ["git", "rev-parse", "HEAD"], cwd=repo_root, capture_output=True, text=True
-        )
+        res = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo_root, capture_output=True, text=True)
         if res.returncode == 0:
             return res.stdout.strip()
     except Exception:
@@ -80,8 +79,7 @@ def _get_commit_message() -> Optional[str]:
                 break
         if repo_root is None:
             repo_root = Path(__file__).resolve().parents[3]
-        res = subprocess.run(["git", "log", "-1", "--pretty=%B"],
-                             cwd=repo_root, capture_output=True, text=True)
+        res = subprocess.run(["git", "log", "-1", "--pretty=%B"], cwd=repo_root, capture_output=True, text=True)
         if res.returncode == 0:
             return res.stdout.strip()
     except Exception:
@@ -99,8 +97,7 @@ def _get_git_status() -> Optional[str]:
                 break
         if repo_root is None:
             repo_root = Path(__file__).resolve().parents[3]
-        res = subprocess.run(["git", "status", "--porcelain"],
-                             cwd=repo_root, capture_output=True, text=True)
+        res = subprocess.run(["git", "status", "--porcelain"], cwd=repo_root, capture_output=True, text=True)
         if res.returncode == 0:
             return res.stdout.strip()
     except Exception:

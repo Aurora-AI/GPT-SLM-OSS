@@ -15,17 +15,20 @@ router = APIRouter(tags=["health"])
 SLO_P50 = float(os.getenv("AURORA_SLO_P50", "0.8"))
 SLO_P95 = float(os.getenv("AURORA_SLO_P95", "2.5"))
 
+
 @router.get("/api/v1/memory/health")
 def memory_health():
     # 1) probe opcional (deixa cacheado pelo index_document; barato no fallback)
     probe_id = f"health-{uuid.uuid4().hex[:8]}"
-    index_document(IngestedDocument(
-        doc_id=probe_id,
-        title="Probe Saúde",
-        text="Documento de saúde da Memória Ativa para verificação E2E.",
-        url=None,
-        metadata={"source": "healthcheck"}
-    ))
+    index_document(
+        IngestedDocument(
+            doc_id=probe_id,
+            title="Probe Saúde",
+            text="Documento de saúde da Memória Ativa para verificação E2E.",
+            url=None,
+            metadata={"source": "healthcheck"},
+        )
+    )
     _ = ask(AskRequest(query="saúde da memória ativa", k=1))
 
     # 2) métricas recentes

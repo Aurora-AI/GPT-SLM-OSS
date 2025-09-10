@@ -29,6 +29,4 @@ async def extract_youtube_transcripts(
         )
     except Exception as e:
         logging.error(f"Erro ao iniciar extração de transcrições: {e}")
-        raise HTTPException(
-            status_code=500, detail=f"Erro ao iniciar extração: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Erro ao iniciar extração: {str(e)}")

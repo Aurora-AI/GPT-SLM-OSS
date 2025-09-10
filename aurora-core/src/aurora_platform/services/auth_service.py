@@ -40,22 +40,19 @@ def _load_users_from_env_or_file() -> Dict[str, Any]:
             users = json.loads(users_json)
             if isinstance(users, dict):
                 return users
-            log.warning(
-                "AUTH_USERS_JSON não está no formato esperado (dict). Ignorando.")
+            log.warning("AUTH_USERS_JSON não está no formato esperado (dict). Ignorando.")
         except Exception as exc:  # pragma: no cover - error path
             log.warning("Falha ao parsear AUTH_USERS_JSON: %s", exc)
 
     # 2) Try file path from env or settings
-    users_file = os.getenv("AUTH_USERS_FILE") or getattr(
-        settings, "AUTH_USERS_FILE", None)
+    users_file = os.getenv("AUTH_USERS_FILE") or getattr(settings, "AUTH_USERS_FILE", None)
     if users_file:
         p = Path(users_file)
         if p.exists():
             try:
                 return json.loads(p.read_text(encoding="utf-8"))
             except Exception as exc:  # pragma: no cover - error path
-                log.warning(
-                    "Falha ao ler/parsear AUTH_USERS_FILE '%s': %s", users_file, exc)
+                log.warning("Falha ao ler/parsear AUTH_USERS_FILE '%s': %s", users_file, exc)
 
     # No users configured — explicit empty dict to avoid hardcoded secrets
     log.info(
@@ -84,8 +81,7 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
         expire = datetime.utcnow() + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
 
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(
-        to_encode, settings.SECRET_KEY.get_secret_value(), algorithm=settings.ALGORITHM)
+    encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY.get_secret_value(), algorithm=settings.ALGORITHM)
     return encoded_jwt
 
 
@@ -94,8 +90,7 @@ def create_refresh_token(data: dict) -> str:
     to_encode = data.copy()
     expire = datetime.utcnow() + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(
-        to_encode, settings.SECRET_KEY.get_secret_value(), algorithm=settings.ALGORITHM)
+    encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY.get_secret_value(), algorithm=settings.ALGORITHM)
     return encoded_jwt
 
 

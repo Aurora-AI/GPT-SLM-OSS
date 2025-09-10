@@ -53,7 +53,11 @@ def index_document(doc: IngestedDocument) -> None:
         "title": doc.title,
         "url": doc.url,
         "text": doc.text,
-        "metadata": {**(doc.metadata or {}), "ingested_at": (doc.metadata.get("ingested_at") if doc.metadata else None) or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
+        "metadata": {
+            **(doc.metadata or {}),
+            "ingested_at": (doc.metadata.get("ingested_at") if doc.metadata else None)
+            or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        },
         "level": "document",
     }
     client.upsert([doc.doc_id], [vec], [payload])
@@ -88,16 +92,18 @@ def _ensure_chunked(doc_payload: Dict[str, Any]) -> None:
     payloads = []
     for i, part in enumerate(parts):
         ids.append(f"{doc_payload['doc_id']}::{i}")
-        payloads.append({
-            "doc_id": doc_payload["doc_id"],
-            "chunk_id": ids[-1],
-            "text": part,
-            "title": doc_payload.get("title"),
-            "url": doc_payload.get("url"),
-            "metadata": doc_payload.get("metadata", {}),
-            "level": "chunk",
-            "order": i,
-        })
+        payloads.append(
+            {
+                "doc_id": doc_payload["doc_id"],
+                "chunk_id": ids[-1],
+                "text": part,
+                "title": doc_payload.get("title"),
+                "url": doc_payload.get("url"),
+                "metadata": doc_payload.get("metadata", {}),
+                "level": "chunk",
+                "order": i,
+            }
+        )
     client.upsert(ids, vecs, payloads)
 
 
@@ -178,27 +184,31 @@ def ask(req: AskRequest) -> AskResponse:
         vector_scores = [float(h.get("score", 0.0)) for h in chunk_hits]
 
         idxs = list(range(len(chunk_payloads)))
-        idxs.sort(key=lambda i: (
-            rerank_scores[i] if i < len(rerank_scores) else 0.0,
-            vector_scores[i] if i < len(vector_scores) else 0.0),
-            reverse=True
+        idxs.sort(
+            key=lambda i: (
+                rerank_scores[i] if i < len(rerank_scores) else 0.0,
+                vector_scores[i] if i < len(vector_scores) else 0.0,
+            ),
+            reverse=True,
         )
 
         results: List[RetrievedChunk] = []
         for i in idxs[: req.k]:
             p = chunk_payloads[i]
-            results.append(RetrievedChunk(
-                doc_id=p.get("doc_id"),
-                chunk_id=p.get("chunk_id") or "na",
-                text=p.get("text") or "",
-                score=float(vector_scores[i] if i < len(vector_scores) else 0.0),
-                title=p.get("title"),
-                url=p.get("url"),
-                metadata=p.get("metadata") or {},
-                score_vector=float(vector_scores[i] if i < len(vector_scores) else 0.0),
-                score_rerank=float(rerank_scores[i] if i < len(rerank_scores) else 0.0),
-                highlights=_make_highlights(req.query, p.get("text") or ""),
-            ))
+            results.append(
+                RetrievedChunk(
+                    doc_id=p.get("doc_id"),
+                    chunk_id=p.get("chunk_id") or "na",
+                    text=p.get("text") or "",
+                    score=float(vector_scores[i] if i < len(vector_scores) else 0.0),
+                    title=p.get("title"),
+                    url=p.get("url"),
+                    metadata=p.get("metadata") or {},
+                    score_vector=float(vector_scores[i] if i < len(vector_scores) else 0.0),
+                    score_rerank=float(rerank_scores[i] if i < len(rerank_scores) else 0.0),
+                    highlights=_make_highlights(req.query, p.get("text") or ""),
+                )
+            )
         inc_chunks(len(results))
         return AskResponse(query=req.query, results=results)
     except Exception:

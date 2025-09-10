@@ -32,10 +32,7 @@ class PDFLoader:
         # 1) unstructured
         if _HAS_UNSTRUCTURED:
             parts = partition_pdf(filename=source)
-            text = "\n".join(
-                [getattr(p, "get", lambda k, d="": "")("text", "")
-                 for p in parts]
-            )
+            text = "\n".join([getattr(p, "get", lambda k, d="": "")("text", "") for p in parts])
             return {
                 "text": text,
                 "metadata": {

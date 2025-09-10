@@ -10,8 +10,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 # --- logging simples (stdout) ---
-logging.basicConfig(level=logging.INFO,
-                    format="%(asctime)s %(levelname)s %(message)s")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("aurora.router")
 
 
@@ -20,7 +19,7 @@ def _sanitize_for_log(value: str) -> str:
     if not isinstance(value, str):
         value = str(value)
     # Remove caracteres de controle e quebras de linha
-    return re.sub(r'[\r\n\t\x00-\x1f\x7f-\x9f]', '_', value)
+    return re.sub(r"[\r\n\t\x00-\x1f\x7f-\x9f]", "_", value)
 
 
 app = FastAPI(title="AuroraRouter Capabilities API")
@@ -54,8 +53,7 @@ def find_capability(cap_id: str) -> Optional[Dict[str, Any]]:
 def _validate_required(payload: Dict[str, Any], required: List[str]) -> None:
     missing = [k for k in required if k not in payload]
     if missing:
-        raise HTTPException(
-            status_code=400, detail=f"Campos obrigatórios ausentes: {missing}")
+        raise HTTPException(status_code=400, detail=f"Campos obrigatórios ausentes: {missing}")
 
 
 def _allowed_module(module: str, registry: Dict[str, Any]) -> bool:
@@ -81,18 +79,15 @@ async def _dispatch_internal_python(module: str, func: str, payload: Dict[str, A
     # Security: validate module against registry allow-list before importing
     registry = load_registry()
     if not _allowed_module(module, registry):
-        raise HTTPException(
-            status_code=403, detail=f"Módulo '{module}' não é permitido para importação dinâmica")
+        raise HTTPException(status_code=403, detail=f"Módulo '{module}' não é permitido para importação dinâmica")
 
     try:
         mod = importlib.import_module(module)
     except Exception as e:
-        raise HTTPException(
-            status_code=500, detail=f"Falha ao importar módulo '{module}': {e}")
+        raise HTTPException(status_code=500, detail=f"Falha ao importar módulo '{module}': {e}")
     fn = getattr(mod, func, None)
     if fn is None:
-        raise HTTPException(
-            status_code=500, detail=f"Função '{func}' não encontrada em '{module}'")
+        raise HTTPException(status_code=500, detail=f"Função '{func}' não encontrada em '{module}'")
     if asyncio.iscoroutinefunction(fn):
         return await fn(**payload)
     loop = asyncio.get_running_loop()
@@ -115,8 +110,7 @@ async def invoke(req: InvokeRequest):
     if not cap:
         raise HTTPException(
             status_code=404,
-            detail={"error": "capability_not_found",
-                    "capability_id": req.capability_id},
+            detail={"error": "capability_not_found", "capability_id": req.capability_id},
         )
 
     input_schema = cap.get("input_schema") or {}
@@ -138,8 +132,7 @@ async def invoke(req: InvokeRequest):
         module = entry.get("module")
         function = entry.get("function")
         if not module or not function:
-            raise HTTPException(
-                status_code=500, detail="entrypoint.module/function ausentes no registry")
+            raise HTTPException(status_code=500, detail="entrypoint.module/function ausentes no registry")
         try:
             result = await asyncio.wait_for(
                 _dispatch_internal_python(module, function, req.payload),

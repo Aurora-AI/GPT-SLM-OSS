@@ -2,9 +2,7 @@ from pathlib import Path
 
 
 class ETPGeneratorService:
-    TEMPLATE_PATH = Path(
-        "Template ERP/Modelo CGP - Estudo Técnico Preliminar - ETP.pdf"
-    )
+    TEMPLATE_PATH = Path("Template ERP/Modelo CGP - Estudo Técnico Preliminar - ETP.pdf")
 
     def generate_etp(self, data: dict) -> str:
         # 1. Carregar o template PDF (simulação para MVP)
@@ -18,7 +16,9 @@ class ETPGeneratorService:
         return self._format_etp(ia_response)
 
     def _build_prompt(self, data: dict) -> str:
-        return f"Preencha o ETP para o cliente {data['nome_cliente']} com a necessidade: {data['descricao_necessidade']}."
+        return (
+            f"Preencha o ETP para o cliente {data['nome_cliente']} com a necessidade: {data['descricao_necessidade']}."
+        )
 
     def _call_ia_model(self, prompt: str) -> str:
         # Aqui você integraria com o modelo real

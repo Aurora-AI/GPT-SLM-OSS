@@ -2,6 +2,7 @@
 
 Implements a function `_derive_mission_id` expected by `tests/test_runner_helpers_minimal.py`.
 """
+
 from urllib.parse import urlparse
 
 

@@ -8,9 +8,12 @@ import yaml
 REQUIRED_ROOT_KEYS = ["mission_id", "objective", "topics", "entities"]
 ALLOWED_OBJECTIVES = {"licitacoes", "estrutura_setorial", "legislacao", "ppp", "contatos"}
 
+
 def _sha256_bytes(b: bytes) -> str:
     import hashlib as _h
+
     return _h.sha256(b).hexdigest()
+
 
 def load_mission(path: str) -> Dict[str, Any]:
     if not os.path.exists(path):

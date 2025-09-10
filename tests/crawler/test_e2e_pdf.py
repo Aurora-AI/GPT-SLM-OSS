@@ -19,10 +19,8 @@ def test_e2e_pdf(tmp_path):
     p = Path("tests/crawler/fixtures/sample.pdf")
     if not p.exists():
         if importlib.util.find_spec("reportlab") is not None:
-            subprocess.run(
-                [sys.executable, "tests/crawler/fixtures/make_sample_pdf.py"], check=True)
+            subprocess.run([sys.executable, "tests/crawler/fixtures/make_sample_pdf.py"], check=True)
     assert p.exists(), "sample.pdf missing (commit a small test pdf or enable reportlab)"
-    rec = run_ingestion(content=str(p.read_text(
-        encoding='utf-8')), media_type="pdf", source=str(p))
+    rec = run_ingestion(content=str(p.read_text(encoding="utf-8")), media_type="pdf", source=str(p))
     assert rec["id"]
     assert rec["chunks"]

@@ -12,12 +12,14 @@ class IngestedDocument(BaseModel):
     url: Optional[str] = None
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
+
 class AskRequest(BaseModel):
     query: str
     k: int = 5
     score_threshold: float = 0.12
     # filtros de igualdade simples: {"source":"smoke", "year":2024}
     filters: Dict[str, Any] = Field(default_factory=dict)
+
 
 class RetrievedChunk(BaseModel):
     doc_id: str
@@ -31,6 +33,7 @@ class RetrievedChunk(BaseModel):
     score_vector: Optional[float] = None
     score_rerank: Optional[float] = None
     highlights: List[Dict[str, Any]] = Field(default_factory=list)
+
 
 class AskResponse(BaseModel):
     query: str

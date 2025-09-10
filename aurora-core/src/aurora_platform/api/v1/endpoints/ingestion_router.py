@@ -17,20 +17,20 @@ class IngestRequest(BaseModel):
     document_type: Optional[str] = Field("text", regex=r"^[a-zA-Z0-9_-]+$", description="Document type")
     metadata: Optional[Dict[str, Any]] = Field(None, description="Document metadata")
 
-    @validator('content')
+    @validator("content")
     def validate_content(cls, v):
         if not v or not v.strip():
             raise ValueError("Content cannot be empty")
         return v.strip()
 
-    @validator('document_type')
+    @validator("document_type")
     def validate_document_type(cls, v):
         allowed_types = {"text", "pdf", "docx", "html", "markdown"}
         if v and v not in allowed_types:
             raise ValueError(f"Document type must be one of: {allowed_types}")
         return v
 
-    @validator('metadata')
+    @validator("metadata")
     def validate_metadata(cls, v):
         if v and len(v) > 50:
             raise ValueError("Metadata cannot have more than 50 keys")
@@ -65,7 +65,7 @@ async def ingest_document(request: IngestRequest):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid document data: {str(e)}",
         )
-    except ConnectionError as e:
+    except ConnectionError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Service temporarily unavailable",
@@ -73,6 +73,7 @@ async def ingest_document(request: IngestRequest):
     except Exception as e:
         # Log do erro para auditoria
         import logging
+
         logger = logging.getLogger(__name__)
         logger.error(f"Unexpected error in document ingestion: {str(e)}", exc_info=True)
         raise HTTPException(

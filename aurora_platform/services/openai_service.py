@@ -30,14 +30,10 @@ class OpenAIService:
     @retry(
         wait=wait_random_exponential(min=1, max=10),
         stop=stop_after_attempt(5),
-        retry=retry_if_exception_type(
-            (APITimeoutError, APIConnectionError, APIStatusError)
-        ),
+        retry=retry_if_exception_type((APITimeoutError, APIConnectionError, APIStatusError)),
         reraise=True,
     )
-    async def _call_llm_with_retry(
-        self, user_question: str, system_prompt: str
-    ) -> AsyncGenerator[str, None]:
+    async def _call_llm_with_retry(self, user_question: str, system_prompt: str) -> AsyncGenerator[str, None]:
         messages = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_question},
@@ -54,25 +50,17 @@ class OpenAIService:
         )
 
         async for chunk in response_iterator:
-            if (
-                chunk.choices
-                and chunk.choices[0].delta
-                and chunk.choices[0].delta.content
-            ):
+            if chunk.choices and chunk.choices[0].delta and chunk.choices[0].delta.content:
                 yield chunk.choices[0].delta.content
 
-    async def generate_answer_stream(
-        self, user_question: str, context: str
-    ) -> AsyncGenerator[str, None]:
+    async def generate_answer_stream(self, user_question: str, context: str) -> AsyncGenerator[str, None]:
         system_prompt = (
             "Você é Aurora, uma assistente de IA. Responda à pergunta do usuário baseando-se "
             "estritamente no contexto fornecido.\n\n"
             f"Contexto:\n---\n{context}\n---"
         )
         try:
-            async for chunk in self._call_llm_with_retry(
-                user_question=user_question, system_prompt=system_prompt
-            ):
+            async for chunk in self._call_llm_with_retry(user_question=user_question, system_prompt=system_prompt):
                 yield chunk
         except Exception as e:
             print(f"Erro inesperado durante a chamada ao LLM: {e}")

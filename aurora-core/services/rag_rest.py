@@ -6,13 +6,13 @@ import os
 import uuid
 from typing import List, Optional
 
+from aurora_platform.modules.rag.indexer.qdrant_indexer import QdrantIndexer
+from aurora_platform.modules.rag.search.hybrid import Hit, HybridSearchService
 from fastapi import Depends, FastAPI, Form, Header, HTTPException
 from fastapi.responses import PlainTextResponse
 from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel
 
-from aurora_platform.modules.rag.indexer.qdrant_indexer import QdrantIndexer
-from aurora_platform.modules.rag.search.hybrid import Hit, HybridSearchService
 from aurora_platform.modules.rag.search.reranker import CrossEncoderReranker
 
 log = logging.getLogger("rag-api")
@@ -79,9 +79,7 @@ def _to_hit(h: Hit) -> QueryHit:
 # --- Endpoints ---
 
 
-@app.post(
-    "/rag/query", response_model=QueryResponse, dependencies=[Depends(api_key_guard)]
-)
+@app.post("/rag/query", response_model=QueryResponse, dependencies=[Depends(api_key_guard)])
 def rag_query(req: QueryRequest):
     coll = os.getenv("QDRANT_COLLECTION", "aurora_docs@v1")
     svc = HybridSearchService(coll)

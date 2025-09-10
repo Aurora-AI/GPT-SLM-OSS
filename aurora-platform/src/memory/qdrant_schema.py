@@ -19,12 +19,9 @@ def ensure_collection(client: QdrantClient, name: str, size: int):
             collection_name=name,
             vectors_config=VectorParams(size=size, distance=Distance.COSINE),
         )
-        client.create_payload_index(
-            name, field_name="text", field_schema=PayloadSchemaType.TEXT)
-        client.create_payload_index(
-            name, field_name="title", field_schema=PayloadSchemaType.TEXT)
-        client.create_payload_index(
-            name, field_name="source", field_schema=PayloadSchemaType.KEYWORD)
+        client.create_payload_index(name, field_name="text", field_schema=PayloadSchemaType.TEXT)
+        client.create_payload_index(name, field_name="title", field_schema=PayloadSchemaType.TEXT)
+        client.create_payload_index(name, field_name="source", field_schema=PayloadSchemaType.KEYWORD)
 
 
 def main():

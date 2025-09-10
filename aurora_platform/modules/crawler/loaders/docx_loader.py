@@ -14,7 +14,8 @@ class DocxLoader:
             "text": "",
             "metadata": {
                 "source": source,
-                "content_type": content_type or "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "content_type": content_type
+                or "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                 "engine": "noop-stub",
             },
         }

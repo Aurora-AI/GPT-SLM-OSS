@@ -6,9 +6,7 @@ from typing import Any, Dict, List
 
 # Mock para simular as respostas dos modelos de IA
 def mock_llm_call(model_name: str, prompt: str) -> str:
-    print(
-        f"INFO: Simulando chamada para o modelo '{model_name}' com o prompt: '{prompt[:30]}...'"
-    )
+    print(f"INFO: Simulando chamada para o modelo '{model_name}' com o prompt: '{prompt[:30]}...'")
     if "math-002" in prompt:
         return "Levaria 5 minutos."
     if "is_palindrome" in prompt:
@@ -59,12 +57,8 @@ class AgentProfilingService:
                     generated_response = mock_llm_call(model, problem["prompt"])
                     latency = time.time() - start
                     # Simulação de custo em tokens
-                    token_cost = len(problem["prompt"].split()) + len(
-                        generated_response.split()
-                    )
-                    success = self._validate_response(
-                        generated_response, problem["expected_output_pattern"]
-                    )
+                    token_cost = len(problem["prompt"].split()) + len(generated_response.split())
+                    success = self._validate_response(generated_response, problem["expected_output_pattern"])
                     result_entry = {
                         "timestamp": timestamp,
                         "model": model,
@@ -96,9 +90,7 @@ class AgentProfilingService:
                 start = time.time()
                 resp_pai = mock_llm_call(model, problem["prompt_pai"])
                 latency_pai = time.time() - start
-                token_cost_pai = len(problem["prompt_pai"].split()) + len(
-                    resp_pai.split()
-                )
+                token_cost_pai = len(problem["prompt_pai"].split()) + len(resp_pai.split())
                 result_entry_pai = {
                     "timestamp": timestamp,
                     "model": model,
@@ -115,9 +107,7 @@ class AgentProfilingService:
                     start = time.time()
                     resp_filho = mock_llm_call(model, filho["prompt"])
                     latency_filho = time.time() - start
-                    token_cost_filho = len(filho["prompt"].split()) + len(
-                        resp_filho.split()
-                    )
+                    token_cost_filho = len(filho["prompt"].split()) + len(resp_filho.split())
                     result_entry_filho = {
                         "timestamp": timestamp,
                         "model": model,
@@ -157,24 +147,12 @@ class AgentProfilingService:
                     report += f"### Categoria: {cat}\n"
                     # Faixa ótima: menor latência e maior sucesso
                     if lista:
-                        latencias = [
-                            log_entry["latency"]
-                            for log_entry in lista
-                            if "latency" in log_entry
-                        ]
-                        custos = [
-                            log_entry["token_cost"]
-                            for log_entry in lista
-                            if "token_cost" in log_entry
-                        ]
-                        success_count = sum(
-                            1 for log_entry in lista if log_entry.get("success")
-                        )
+                        latencias = [log_entry["latency"] for log_entry in lista if "latency" in log_entry]
+                        custos = [log_entry["token_cost"] for log_entry in lista if "token_cost" in log_entry]
+                        success_count = sum(1 for log_entry in lista if log_entry.get("success"))
                         total = len(lista)
                         temp_usados = set(
-                            str(log_entry.get("temperature"))
-                            for log_entry in lista
-                            if "temperature" in log_entry
+                            str(log_entry.get("temperature")) for log_entry in lista if "temperature" in log_entry
                         )
                         report += f"- Total de testes: {total}\n"
                         report += f"- Sucesso: {success_count}/{total}\n"
@@ -183,9 +161,7 @@ class AgentProfilingService:
                         if custos:
                             report += f"- Custo médio em tokens: {sum(custos) / len(custos):.1f}\n"
                         if temp_usados:
-                            report += (
-                                f"- Temperaturas testadas: {', '.join(temp_usados)}\n"
-                            )
+                            report += f"- Temperaturas testadas: {', '.join(temp_usados)}\n"
                         report += "\n"
         return report
 

@@ -35,11 +35,11 @@ class YoutubeTranscriptExtractionService:
     def _create_secure_workspace_dir(self, project_name: str, ordem_servico_id: str) -> str:
         """Cria diretório de workspace de forma segura."""
         workspace_path = SECURE_BASE_DIR / "projetos" / project_name / "youtube" / ordem_servico_id
-        
+
         # Verifica se o caminho resolvido está dentro do diretório base seguro
         if not str(workspace_path.resolve()).startswith(str(SECURE_BASE_DIR)):
             raise ValueError(f"Tentativa de path traversal detectada: {workspace_path}")
-        
+
         return str(workspace_path)
 
     def discover_video_urls(self, channel_url: str) -> List[str]:
@@ -165,13 +165,13 @@ class YoutubeTranscriptExtractionService:
         """Junta caminhos de forma segura prevenindo path traversal."""
         if ".." in filename or "/" in filename or "\\" in filename:
             raise ValueError(f"Nome de arquivo inválido: {filename}")
-        
+
         full_path = Path(base_dir) / filename
         base_resolved = Path(base_dir).resolve()
-        
+
         if not str(full_path.resolve()).startswith(str(base_resolved)):
             raise ValueError(f"Tentativa de path traversal detectada: {filename}")
-        
+
         return str(full_path)
 
     def _log(self, log_path, status, url, message):

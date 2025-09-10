@@ -21,6 +21,7 @@ class RerankerBackend:
     - Se CrossEncoder estiver disponível, usa um modelo padrão compatível.
     - Fallback: escore léxico (proporção de termos do query presentes no passage).
     """
+
     def __init__(self, model_name: Optional[str] = None) -> None:
         self.model = None
         if CrossEncoder and model_name:

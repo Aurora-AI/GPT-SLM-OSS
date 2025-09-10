@@ -48,6 +48,7 @@ def _import_neo4j_client():
     global Neo4jClient
     if Neo4jClient is None:
         from aurora_platform.graph.neo4j_client import Neo4jClient as _C
+
         Neo4jClient = _C
     return Neo4jClient
 
@@ -61,9 +62,11 @@ def _retry(fn, what: str, max_retries: int, base_sleep: float):
             return fn()
         except Exception as e:
             last_err = e
-            sleep_s = base_sleep * (2 ** attempt)
+            sleep_s = base_sleep * (2**attempt)
             print(
-                f"[startup] {what} indisponível (tentativa {attempt+1}/{max_retries}): {e}. Retry em {sleep_s:.1f}s…", file=sys.stderr)
+                f"[startup] {what} indisponível (tentativa {attempt + 1}/{max_retries}): {e}. Retry em {sleep_s:.1f}s…",
+                file=sys.stderr,
+            )
             time.sleep(sleep_s)
             attempt += 1
     if last_err:
@@ -72,17 +75,20 @@ def _retry(fn, what: str, max_retries: int, base_sleep: float):
 
 def _build_consumer() -> Consumer:
     def _mk():
-        c = Consumer({
-            "bootstrap.servers": KAFKA_BOOTSTRAP,
-            "group.id": KAFKA_GROUP_ID,
-            "auto.offset.reset": "earliest",
-            "enable.auto.commit": False,
-            "max.poll.interval.ms": 300000
-        })
+        c = Consumer(
+            {
+                "bootstrap.servers": KAFKA_BOOTSTRAP,
+                "group.id": KAFKA_GROUP_ID,
+                "auto.offset.reset": "earliest",
+                "enable.auto.commit": False,
+                "max.poll.interval.ms": 300000,
+            }
+        )
         # sanity: lista tópicos (não obrigatório, mas força handshake)
         md = c.list_topics(timeout=3.0)
         _ = md.topics
         return c
+
     return _retry(_mk, "Kafka", STARTUP_MAX_RETRIES, STARTUP_BACKOFF_SEC)
 
 
@@ -93,6 +99,7 @@ def _build_db_session():
         with engine.connect() as _:
             pass
         return sessionmaker(bind=engine, autoflush=False, autocommit=False)
+
     return _retry(_mk, "Postgres", STARTUP_MAX_RETRIES, STARTUP_BACKOFF_SEC)
 
 
@@ -105,6 +112,7 @@ def _build_neo_client():
         neo = C(NEO4J_URI, NEO4J_USER, NEO4J_PASS)
         neo.ensure_constraints()
         return neo
+
     return _retry(_mk, "Neo4j", STARTUP_MAX_RETRIES, STARTUP_BACKOFF_SEC)
 
 
@@ -156,8 +164,7 @@ def run():
                     _flush(buffered, Session, neo)
                     consumer.commit(asynchronous=False)
                     processed += len(buffered)
-                    print(
-                        f"[Consumer] flushed lote: {processed} mensagens processadas")
+                    print(f"[Consumer] flushed lote: {processed} mensagens processadas")
                     buffered.clear()
                 continue
             if msg.error():

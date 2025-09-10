@@ -29,4 +29,7 @@ class URLLoader:
 
                 return DocxLoader().load(source=tmp_path)
             # default: treat as HTML/text
-            return {"text": r.text, "metadata": {"source": source, "content_type": ct or "text/html", "engine": "httpx"}}
+            return {
+                "text": r.text,
+                "metadata": {"source": source, "content_type": ct or "text/html", "engine": "httpx"},
+            }

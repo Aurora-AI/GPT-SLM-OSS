@@ -59,7 +59,10 @@ class OpenAIService:
                 yield chunk.choices[0].delta.content
 
     async def generate_answer_stream(self, user_question: str, context: str) -> AsyncGenerator[str, None]:
-        system_prompt = f"Você é Aurora, uma assistente de IA. Responda à pergunta do usuário baseando-se estritamente no contexto fornecido.\n\nContexto:\n---\n{context}\n---"
+        system_prompt = (
+            f"Você é Aurora, uma assistente de IA. Responda à pergunta do usuário "
+            f"baseando-se estritamente no contexto fornecido.\n\nContexto:\n---\n{context}\n---"
+        )
 
         system_prompt = (
             "Você é Aurora, uma assistente de IA. Responda à pergunta do usuário baseando-se "

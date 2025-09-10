@@ -33,9 +33,7 @@ elif _is_sqlite(db_url):
     # SQLite em arquivo (tests locais) — permitir thread sharing
     connect_args = {"check_same_thread": False}
 
-engine = create_async_engine(
-    db_url, echo=False, future=True, connect_args=connect_args, **engine_kwargs
-)
+engine = create_async_engine(db_url, echo=False, future=True, connect_args=connect_args, **engine_kwargs)
 
 SessionLocal = async_sessionmaker(
     bind=engine,

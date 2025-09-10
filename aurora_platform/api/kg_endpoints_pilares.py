@@ -12,7 +12,7 @@ router = APIRouter(prefix="/pilares", tags=["pilares"])
 def _serialize(rows):
     out = []
     for r in rows:
-        d = dict(getattr(r, '__dict__', {}))
+        d = dict(getattr(r, "__dict__", {}))
         d.pop("_sa_instance_state", None)
         out.append(d)
     return out

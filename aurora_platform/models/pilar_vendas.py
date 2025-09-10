@@ -11,8 +11,7 @@ from aurora_platform.core.db_legacy import Base
 class PilarVendas(Base):
     __tablename__ = "pilar_vendas"
 
-    id: Mapped[int] = mapped_column(
-        Integer, primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     pilar_id: Mapped[str] = mapped_column(String(64), unique=True, index=True)
 
     titulo: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
@@ -20,5 +19,4 @@ class PilarVendas(Base):
     fonte: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
 
     versao: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
-    extra: Mapped[Optional[Dict[str, Any]]
-                  ] = mapped_column(JSON, nullable=True)
+    extra: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSON, nullable=True)

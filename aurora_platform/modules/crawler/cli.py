@@ -1,4 +1,5 @@
 """Minimal CLI for the crawler module (Fase 9 skeleton)."""
+
 import argparse
 from pathlib import Path
 
@@ -7,11 +8,8 @@ from .pipeline import run_ingestion
 
 def main():
     p = argparse.ArgumentParser(prog="aurora-crawler")
-    p.add_argument("--path", dest="source", required=True,
-                   help="File path or URL to ingest")
-    p.add_argument(
-        "--media", dest="media", choices=["auto", "html", "pdf", "docx"], default="auto"
-    )
+    p.add_argument("--path", dest="source", required=True, help="File path or URL to ingest")
+    p.add_argument("--media", dest="media", choices=["auto", "html", "pdf", "docx"], default="auto")
     p.add_argument("--out", dest="out", required=False)
     args = p.parse_args()
     source = args.source

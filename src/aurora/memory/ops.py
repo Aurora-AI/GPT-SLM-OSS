@@ -11,13 +11,15 @@ from aurora.memory.rag_pipeline import _CHUNKS_COLL, _DOCS_COLL, _EMB, _get_clie
 
 ISO = "%Y-%m-%dT%H:%M:%SZ"
 
+
 def _now_iso() -> str:
     return time.strftime(ISO, time.gmtime())
+
 
 # ------------ Backfill ------------
 def backfill_from_dir(path: str, ext: str = "*.txt", source: str = "backfill") -> Dict[str, Any]:
     """Lê arquivos de texto/JSON e indexa como documentos.
-       .txt: usa nome do arquivo como doc_id/title; .json: espera {doc_id,title,text,url,metadata}."""
+    .txt: usa nome do arquivo como doc_id/title; .json: espera {doc_id,title,text,url,metadata}."""
     files = glob.glob(os.path.join(path, ext))
     count = 0
     for fp in files:
@@ -50,6 +52,7 @@ def backfill_from_dir(path: str, ext: str = "*.txt", source: str = "backfill") -
             continue
     return {"ingested": count, "path": path}
 
+
 # ------------ Snapshot/Restore (JSONL) ------------
 def snapshot_to_jsonl(out_path: str) -> Dict[str, Any]:
     """Exporta pontos de DOCS e CHUNKS para um JSONL com payload + vetor."""
@@ -75,6 +78,7 @@ def snapshot_to_jsonl(out_path: str) -> Dict[str, Any]:
         for it in items:
             f.write(json.dumps(it, ensure_ascii=False) + "\n")
     return {"written": len(items), "file": out_path}
+
 
 def restore_from_jsonl(in_path: str) -> Dict[str, Any]:
     dim = len(_EMB.embed(["a"])[0])
@@ -104,15 +108,19 @@ def restore_from_jsonl(in_path: str) -> Dict[str, Any]:
                 continue
             buf.append(json.loads(line))
             if len(buf) >= 512:
-                _batch_upsert(buf); written += len(buf); buf.clear()
+                _batch_upsert(buf)
+                written += len(buf)
+                buf.clear()
     if buf:
-        _batch_upsert(buf); written += len(buf)
+        _batch_upsert(buf)
+        written += len(buf)
     return {"restored": written, "file": in_path}
+
 
 # ------------ Retenção (TTL) ------------
 def retention_sweep(ttl_seconds: int = 30 * 24 * 3600) -> Dict[str, Any]:
     """Remove pontos com metadata.ingested_at mais antigo que TTL (apenas fallback in-memory).
-       Em Qdrant real, este método pode ser substituído por delete por filtro (não implementado aqui)."""
+    Em Qdrant real, este método pode ser substituído por delete por filtro (não implementado aqui)."""
     dim = len(_EMB.embed(["a"])[0])
     removed = 0
     now = time.time()
