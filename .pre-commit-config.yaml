@@ -6,7 +6,7 @@ repos:
       - id: end-of-file-fixer
   - repo: local
     hooks:
-  # NOTE: 'block-example-copy' hook removed per team decision to move EXEMPLO checks
+  # NOTE: 'block-example-copy' hook removed per team decision to move EXEMPLO_GUARD checks
   # to CI; keep similar lightweight local guards only if necessary.
       - id: block-legacy-audits
         name: Block legacy audit scripts
