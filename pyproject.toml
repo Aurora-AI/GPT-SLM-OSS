@@ -8,7 +8,10 @@ version = "1.0.0"
 description = "Plataforma unificada para os serviços Aurora."
 authors = ["Equipe Aurora <dev@aurora.ai>"]
 readme = "README.md"
-packages = [{ include = "aurora", from = "src" }]
+packages = [
+	{ include = "aurora_platform", from = "src" },
+	{ include = "aurora", from = "src" },
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
