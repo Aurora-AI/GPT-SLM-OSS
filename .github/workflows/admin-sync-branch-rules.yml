@@ -30,8 +30,8 @@ jobs:
             -f restrictions=null \
             -F "enforce_admins=true" \
             -F "required_status_checks[strict]=true" \
-            -F "required_status_checks[checks][0][context]=CI Aurora-Core / call-ci-template / build-and-test" \
-            -F "required_status_checks[checks][1][context]=CI Aurora-Crawler / call-ci-template / build-and-test" \
-            -F "required_status_checks[checks][2][context]=tests / unit-tests" \
-            -F "required_status_checks[checks][3][context]=Qdrant Health / health-check"
+          -F "required_status_checks[checks][0][context]=CI - Testes Unitários e Integração / Testes Unitários Essenciais" \
+          -F "required_status_checks[checks][1][context]=CI Aurora-Core / call-ci-template / build-and-test" \
+          -F "required_status_checks[checks][2][context]=CI Aurora-Crawler / call-ci-template / build-and-test" \
+          -F "required_status_checks[checks][3][context]=Qdrant Health / health-check"
           echo "Regras de proteção atualizadas com sucesso."
