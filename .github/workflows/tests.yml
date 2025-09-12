@@ -1,82 +1,56 @@
-name: tests
+name: "CI - Testes Unitários e Integração"
 
 on:
   pull_request:
-    name: tests
+    branches: [ main, master ]
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
 
-    on:
-      pull_request:
-        branches: [ main, master ]
-      push:
-        branches: [ main, master ]
-      workflow_dispatch:
+jobs:
+  unit-tests:
+    name: "Testes Unitários Essenciais"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: "Instalar Poetry"
+        run: pipx install poetry
+      - name: "Instalar dependências"
+        run: poetry install --no-interaction
+      - name: "Rodar testes (excluindo conectores)"
+        env:
+          PYTHONPATH: .
+          TESTING: "1"
+        run: |
+          poetry run pytest -q --ignore=tests/connectors/
 
-    jobs:
-      unit-tests:
-        name: Testes Unitários Essenciais
-        runs-on: ubuntu-latest
-        steps:
-          - uses: actions/checkout@v4
-          - uses: actions/setup-python@v5
-            with:
-              python-version: '3.11'
-          - name: Instalar Poetry
-            run: pipx install poetry
-          - name: Instalar dependências
-            run: poetry install --no-interaction
-          - name: Rodar testes (excluindo conectores)
-            env:
-              PYTHONPATH: .
-              TESTING: "1"
-            run: |
-              poetry run pytest -q --ignore=tests/connectors/
-
-      datajud-integration-tests:
-        name: Testes de Integração DataJud
-        runs-on: ubuntu-latest
-        # Proteção: permitir execução em push e workflow_dispatch; PRs são avaliados
-        # em tempo de execução por `check_pr` para garantir origem no repositório e
-        # presença da label 'test-integration' sem usar `github.event.pull_request`
-        if: |
-          github.event_name == 'push' ||
-          github.event_name == 'workflow_dispatch'
-        steps:
-          - name: "Check if PR is allowed (in-repo + has label)"
-            id: check_pr
-            run: |
-              if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
-                PR_HEAD_REPO=$(jq -r '.pull_request.head.repo.full_name // ""' "$GITHUB_EVENT_PATH")
-                LABELS=$(jq -r '[.pull_request.labels[].name] | join(",")' "$GITHUB_EVENT_PATH" 2>/dev/null || echo "")
-                if [ "$PR_HEAD_REPO" = "${GITHUB_REPOSITORY}" ] && echo "$LABELS" | grep -q "test-integration"; then
-                  echo "pr_allowed=true" >> $GITHUB_OUTPUT
-                else
-                  echo "pr_allowed=false" >> $GITHUB_OUTPUT
-                fi
-              else
-                echo "pr_allowed=false" >> $GITHUB_OUTPUT
-              fi
-
-          - uses: actions/checkout@v4
-          - uses: actions/setup-python@v5
-            with:
-              python-version: '3.11'
-          - name: Instalar Poetry
-            run: pipx install poetry
-          - name: Instalar dependências
-            run: poetry install --no-interaction
-
-          - name: Inject secrets into environment (guarded)
-            if: ${{ github.event_name != 'pull_request' || steps.check_pr.outputs.pr_allowed == 'true' }}
-            run: |
-              echo "DATAJUD_BASE_URL=${{ secrets.DATAJUD_BASE_URL }}" >> $GITHUB_ENV
-              echo "DATAJUD_API_KEY=${{ secrets.DATAJUD_API_KEY }}" >> $GITHUB_ENV
-
-          - name: Rodar testes de integração DataJud
-            if: ${{ github.event_name != 'pull_request' || steps.check_pr.outputs.pr_allowed == 'true' }}
-            env:
-              PYTHONPATH: .
-              TESTING: "1"
-              NO_NET: "0"
-              ALLOW_NET: "1"
-            run: |
-              poetry run pytest -q tests/datajud/test_integration_real.py -v
+  datajud-integration-tests:
+    name: "Testes de Integração DataJud"
+    runs-on: ubuntu-latest
+    # Diretriz de Segurança: Este job usa segredos, portanto só executa em contextos confiáveis.
+    if: |
+      github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: "Instalar Poetry"
+        run: pipx install poetry
+      - name: "Instalar dependências"
+        run: poetry install --no-interaction
+      - name: "Rodar testes de integração DataJud"
+        env:
+          PYTHONPATH: .
+          TESTING: "1"
+          NO_NET: "0"
+          ALLOW_NET: "1"
+          DATAJUD_BASE_URL: ${{ secrets.DATAJUD_BASE_URL }}
+          DATAJUD_API_KEY: ${{ secrets.DATAJUD_API_KEY }}
+        run: |
+          poetry run pytest -q tests/datajud/test_integration_real.py -v
