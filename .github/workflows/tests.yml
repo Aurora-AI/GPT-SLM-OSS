@@ -30,7 +30,6 @@ jobs:
   datajud-integration-tests:
     name: "Testes de Integração DataJud"
     runs-on: ubuntu-latest
-    # Diretriz de Segurança: Este job usa segredos, portanto só executa em contextos confiáveis.
     if: |
       github.event_name == 'push' ||
       github.event_name == 'workflow_dispatch' ||
