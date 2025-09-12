@@ -12,6 +12,8 @@ jobs:
   sync-rules:
     name: "Aplicar Regras de Proteção"
     runs-on: ubuntu-latest
+    # Diretriz de Segurança: Este job usa um ADMIN_PAT, portanto só pode ser executado manualmente.
+    if: github.event_name == 'workflow_dispatch'
     steps:
       - name: "Atualizar Status Checks Obrigatórios no Branch"
         env:
@@ -20,7 +22,6 @@ jobs:
           BRANCH: ${{ github.event.inputs.branch }}
         run: |
           echo "Aplicando regras de proteção para o branch '${BRANCH}'..."
-          
           gh api \
             --method PUT \
             -H "Accept: application/vnd.github+json" \
@@ -33,5 +34,4 @@ jobs:
             -F "required_status_checks[checks][1][context]=CI Aurora-Crawler / call-ci-template / build-and-test" \
             -F "required_status_checks[checks][2][context]=tests / unit-tests" \
             -F "required_status_checks[checks][3][context]=Qdrant Health / health-check"
-          
           echo "Regras de proteção atualizadas com sucesso."

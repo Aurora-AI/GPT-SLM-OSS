@@ -42,6 +42,7 @@ import sysconfig
 import tempfile
 from contextlib import closing, contextmanager
 from functools import cmp_to_key
+from typing import Generator
 from io import UnsupportedOperation
 from pathlib import Path
 from typing import Optional
@@ -174,7 +175,8 @@ def bin_dir() -> Path:
 
 
 def _get_win_folder_from_registry(csidl_name):
-    import winreg as _winreg
+    # Windows-only registry access; annotate ignore for cross-platform static analysis
+    import winreg as _winreg  # type: ignore[attr-defined]
 
     shell_folder_name = {
         "CSIDL_APPDATA": "AppData",
@@ -182,17 +184,19 @@ def _get_win_folder_from_registry(csidl_name):
         "CSIDL_LOCAL_APPDATA": "Local AppData",
     }[csidl_name]
 
-    key = _winreg.OpenKey(
-        _winreg.HKEY_CURRENT_USER,
-        r"Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders",
+    key = _winreg.OpenKey(  # type: ignore[attr-defined]
+        _winreg.HKEY_CURRENT_USER,  # type: ignore[attr-defined]
+        r"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders",
     )
-    path, _ = _winreg.QueryValueEx(key, shell_folder_name)
+    path, _ = _winreg.QueryValueEx(
+        key, shell_folder_name)  # type: ignore[arg-type]
 
     return path
 
 
 def _get_win_folder_with_ctypes(csidl_name):
-    import ctypes
+    # ctypes usage is Windows-specific; add type ignores so linters on Linux don't complain
+    import ctypes  # type: ignore
 
     csidl_const = {
         "CSIDL_APPDATA": 26,
@@ -200,8 +204,9 @@ def _get_win_folder_with_ctypes(csidl_name):
         "CSIDL_LOCAL_APPDATA": 28,
     }[csidl_name]
 
-    buf = ctypes.create_unicode_buffer(1024)
-    ctypes.windll.shell32.SHGetFolderPathW(None, csidl_const, None, 0, buf)
+    buf = ctypes.create_unicode_buffer(1024)  # type: ignore[attr-defined]
+    ctypes.windll.shell32.SHGetFolderPathW(
+        None, csidl_const, None, 0, buf)  # type: ignore[attr-defined]
 
     # Downgrade to short path name if have highbit chars. See
     # <http://bugs.activestate.com/show_bug.cgi?id=85099>.
@@ -211,7 +216,8 @@ def _get_win_folder_with_ctypes(csidl_name):
             has_high_char = True
             break
     if has_high_char:
-        buf2 = ctypes.create_unicode_buffer(1024)
+        buf2 = ctypes.create_unicode_buffer(1024)  # type: ignore[attr-defined]
+        # type: ignore[attr-defined]
         if ctypes.windll.kernel32.GetShortPathNameW(buf.value, buf2, 1024):
             buf = buf2
 
@@ -220,7 +226,8 @@ def _get_win_folder_with_ctypes(csidl_name):
 
 if WINDOWS:
     try:
-        from ctypes import windll  # noqa: F401
+        # importing windll is Windows-only; silence linting attribute errors
+        from ctypes import windll  # type: ignore[attr-defined]
 
         _get_win_folder = _get_win_folder_with_ctypes
     except ImportError:
@@ -625,7 +632,7 @@ class Installer:
         )
 
     @contextmanager
-    def make_env(self, version: str) -> VirtualEnvironment:
+    def make_env(self, version: str) -> Generator[VirtualEnvironment, None, None]:
         env_path = self.data_dir.joinpath("venv")
         env_path_saved = env_path.with_suffix(".save")
 

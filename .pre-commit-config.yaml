@@ -4,13 +4,14 @@ repos:
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
+      - id: check-yaml
   - repo: local
     hooks:
-  # NOTE: 'block-example-copy' hook removed per team decision to move EXEMPLO_GUARD checks
-  # to CI; keep similar lightweight local guards only if necessary.
+      # NOTE: 'block-example-copy' hook removed per team decision to move EXEMPLO_GUARD checks
+      # to CI; keep similar lightweight local guards only if necessary.
       - id: block-legacy-audits
         name: Block legacy audit scripts
-        entry: bash -c 'git diff --cached --name-only | grep -E "(aurora_audit\\.ps1|audit.*\\.sh)" && echo "[ERRO] Scripts de auditoria legados são proibidos." && exit 1 || exit 0'
+        entry: bash -c 'git diff --cached --name-only | grep -E "(aurora_audit\.ps1|audit.*\.sh)" && echo "[ERRO] Scripts de auditoria legados são proibidos." && exit 1 || exit 0'
         language: system
         types: [text]
       - id: ensure-copilot-constitution
