@@ -20,6 +20,8 @@ jobs:
         run: pipx install poetry
       - name: "Instalar dependências"
         run: poetry install --no-interaction
+      - name: "Sanity Check (Lint, Types)"
+        run: bash scripts/os_arc_004.sh
       - name: "Rodar testes (excluindo conectores)"
         env:
           PYTHONPATH: .
