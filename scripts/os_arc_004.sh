@@ -1,3 +1,6 @@
+#!/usr/bin/env bash
+# Placeholder helper script for OS-ARC-FIN-001 handover.
+echo "os_arc_004.sh: placeholder (no-op)"
 #!/bin/bash
 set -e
 
@@ -74,6 +77,10 @@ run_tests() {
 
 git_commit_changes() {
   echo -e "\nINFO: Etapa Final - Preparando e realizando o commit de saneamento..."
+  if [ "${OS_ARC_004_SKIP_COMMIT:-0}" = "1" ]; then
+    echo "INFO: OS_ARC_004_SKIP_COMMIT=1 detectado. Etapa de commit será ignorada."
+    return 0
+  fi
   git add .
   if git diff-index --quiet HEAD --; then
     echo "INFO: Nenhuma alteração de qualidade de código necessária. O código já está em conformidade."
