@@ -1,7 +1,7 @@
 """Compatibility shim for importing top-level scripts.* in tests."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 # Ensure repository scripts directory is on sys.path (already root/scripts), but this ensures imports work
 _here = Path(__file__).resolve().parent

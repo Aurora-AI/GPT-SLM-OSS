@@ -3,10 +3,10 @@ Testes de segurança para verificações de autorização.
 """
 
 import pytest
-from aurora_platform.services.adapter_factory import AdapterFactory
 
 from aurora_platform.clients.factories.llm_factory import LLMFactory
 from aurora_platform.core.security import require_permission
+from aurora_platform.services.adapter_factory import AdapterFactory
 
 
 class TestAuthorization:

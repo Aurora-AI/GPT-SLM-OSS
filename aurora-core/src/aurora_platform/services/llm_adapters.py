@@ -6,7 +6,6 @@ expect the following names to be present. Provide lightweight placeholders
 so imports succeed and tests can proceed. Replace with full adapter
 implementations from artifacts/dupdiff/ when ready.
 """
-from typing import Any
 
 
 class ILLMAdapter:

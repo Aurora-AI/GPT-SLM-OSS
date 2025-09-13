@@ -84,6 +84,7 @@ black = "*"
 toml = "*"
 sqlalchemy = "^2.0.43"
 aiosqlite = "^0.21.0"
+mypy = ">=1.8"
 
 [tool.pyright]
 stubPath = "aurora-platform/typings"

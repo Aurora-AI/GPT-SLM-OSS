@@ -164,6 +164,8 @@ secrets_*.txt
 artifacts/
 *.jsonl
 data/outputs/
+.tmp/
+.tmp.*
 .tmp.driveupload/
 
 # Extra safety: ignore nested .git metadata directories acidentalmente incluídos

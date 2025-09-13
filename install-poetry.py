@@ -42,10 +42,9 @@ import sysconfig
 import tempfile
 from contextlib import closing, contextmanager
 from functools import cmp_to_key
-from typing import Generator
 from io import UnsupportedOperation
 from pathlib import Path
-from typing import Optional
+from typing import Generator, Optional
 from urllib.request import Request, urlopen
 
 SHELL = os.getenv("SHELL", "")
@@ -227,7 +226,7 @@ def _get_win_folder_with_ctypes(csidl_name):
 if WINDOWS:
     try:
         # importing windll is Windows-only; silence linting attribute errors
-        from ctypes import windll  # type: ignore[attr-defined]
+        from ctypes import windll  # type: ignore[attr-defined]  # noqa: F401
 
         _get_win_folder = _get_win_folder_with_ctypes
     except ImportError:

@@ -1,4 +1,3 @@
-from aurora_platform.db.database import get_session
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session
 
@@ -8,6 +7,7 @@ from aurora_platform.core.two_factor import (
     generate_qr_code,
     verify_2fa_token,
 )
+from aurora_platform.db.database import get_session
 from aurora_platform.db.models.user_model import User
 
 router = APIRouter()

@@ -39,6 +39,7 @@ async def crawl(*, seeds, out_dir: str, mission: dict, dry_run: bool = True):
                 "mission_id": mission.get("mission_id", "mission-unknown"),
                 "render": {"cap": 1},
                 "seeds": seeds,
+                "count": len(seeds),
             }
             with open(outp / "manifest.json", "w", encoding="utf-8") as fh:
                 json.dump(manifest, fh)
@@ -46,4 +47,4 @@ async def crawl(*, seeds, out_dir: str, mission: dict, dry_run: bool = True):
         # Fail silently in the minimal stub to keep smoke tests deterministic
         pass
 
-    return {"ok": True, "seeds_count": len(seeds)}
+    return {"ok": True, "seeds_count": len(seeds), "count": len(seeds)}
