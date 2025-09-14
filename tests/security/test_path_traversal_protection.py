@@ -6,7 +6,6 @@ import tempfile
 from pathlib import Path
 
 import pytest
-
 from aurora_platform.src.hrm.engine import _validate_rules_path as engine_validate_path
 from aurora_platform.src.hrm.hrm_loader import _validate_rules_path, load_rules
 

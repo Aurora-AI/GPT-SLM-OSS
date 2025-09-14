@@ -2,10 +2,9 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional
 
+from aurora_platform.core.db_legacy import Base
 from sqlalchemy import JSON, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
-
-from aurora_platform.core.db_legacy import Base
 
 
 class PilarEstatistica(Base):

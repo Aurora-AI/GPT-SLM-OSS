@@ -1,10 +1,9 @@
-from fastapi import APIRouter, HTTPException
-
 from aurora_platform.core.db_legacy import SessionLocal
 from aurora_platform.models.pilar_antropologia import PilarAntropologia
 from aurora_platform.models.pilar_estatistica import PilarEstatistica
 from aurora_platform.models.pilar_psicologia import PilarPsicologia
 from aurora_platform.models.pilar_vendas import PilarVendas
+from fastapi import APIRouter, HTTPException
 
 router = APIRouter(prefix="/pilares", tags=["pilares"])
 
