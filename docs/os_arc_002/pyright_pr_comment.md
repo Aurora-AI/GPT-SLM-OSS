@@ -1,7 +1,7 @@
 # Pyright analysis summary for branch feat/arc-001-consolidate-architecture
 
 - Reference commit (pyright config added): `69df51d5`
-- Errors: 28
+- Errors: 27
 - Warnings: 16
 
 I generated a CSV report containing the diagnostics: `artifacts/pyright/pyright_errors_report.csv`.
