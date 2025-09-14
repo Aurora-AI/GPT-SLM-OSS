@@ -5,6 +5,11 @@ repos:
       - id: trailing-whitespace
       - id: end-of-file-fixer
       - id: check-yaml
+  - repo: https://github.com/psf/black
+    rev: 24.8.0
+    hooks:
+      - id: black
+        args: ["-l", "120"]
   - repo: local
     hooks:
       # NOTE: 'block-example-copy' hook removed per team decision to move EXEMPLO_GUARD checks

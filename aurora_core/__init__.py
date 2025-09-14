@@ -9,6 +9,7 @@ rewrite import statements.
 This is a transitional shim; remove it when the codebase no longer uses
 the legacy `aurora_core.src.*` import paths.
 """
+
 import os
 import sys
 from types import ModuleType

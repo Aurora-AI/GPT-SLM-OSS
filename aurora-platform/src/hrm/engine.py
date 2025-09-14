@@ -37,12 +37,10 @@ def _validate_rules_path(rules_path: str) -> str:
 
     # Verifica se o caminho está dentro do diretório base seguro
     if not str(rules_path_obj).startswith(str(SECURE_HRM_BASE_DIR)):
-        raise ValueError(
-            f"Tentativa de path traversal detectada: {rules_path}")
+        raise ValueError(f"Tentativa de path traversal detectada: {rules_path}")
 
     if not rules_path_obj.exists():
-        raise FileNotFoundError(
-            f"Arquivo de regras não encontrado: {rules_path}")
+        raise FileNotFoundError(f"Arquivo de regras não encontrado: {rules_path}")
 
     return str(rules_path_obj)
 
@@ -56,8 +54,7 @@ def evaluate(
     - facts: dicionário de fatos de entrada.
     - rule_set_path: caminho do arquivo YAML; se None, usa HRM_DEFAULT_RULESET.
     """
-    rules_path = rule_set_path or os.getenv(
-        "HRM_DEFAULT_RULESET", "src/hrm/rules/sample_rules.yaml")
+    rules_path = rule_set_path or os.getenv("HRM_DEFAULT_RULESET", "src/hrm/rules/sample_rules.yaml")
 
     # Validação segura do caminho
     try:

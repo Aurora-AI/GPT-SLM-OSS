@@ -21,28 +21,34 @@ STD_LIBS = set(
     ]
 )
 
-THIRD_PARTY_HINTS = ('fastapi', 'pydantic', 'sqlalchemy', 'sqlmodel',
-                     'confluent_kafka', 'prometheus_fastapi_instrumentator')
+THIRD_PARTY_HINTS = (
+    "fastapi",
+    "pydantic",
+    "sqlalchemy",
+    "sqlmodel",
+    "confluent_kafka",
+    "prometheus_fastapi_instrumentator",
+)
 
 
 def classify_import(line: str) -> str:
-    if line.startswith('from __future__'):
-        return 'future'
+    if line.startswith("from __future__"):
+        return "future"
     # crude heuristic
     for lib in THIRD_PARTY_HINTS:
         if lib in line:
-            return 'third'
+            return "third"
     for s in STD_LIBS:
-        if line.startswith('import ' + s) or line.startswith('from ' + s):
-            return 'stdlib'
+        if line.startswith("import " + s) or line.startswith("from " + s):
+            return "stdlib"
     # fallback: if starts with 'from aurora_' or 'from aurora', treat as local
-    if 'aurora' in line or line.startswith('from .'):
-        return 'local'
-    return 'third'
+    if "aurora" in line or line.startswith("from ."):
+        return "local"
+    return "third"
 
 
 def fix_file(path: Path):
-    text = path.read_text(encoding='utf-8')
+    text = path.read_text(encoding="utf-8")
     lines = text.splitlines()
     # find top import block (from start until first blank line after some imports)
     start = None
@@ -59,10 +65,10 @@ def fix_file(path: Path):
         return False
     if end is None:
         end = start
-    block = lines[start: end + 1]
+    block = lines[start : end + 1]
     # separate docstring or comments at top
     before = lines[:start]
-    after = lines[end+1:]
+    after = lines[end + 1 :]
     # classify and group
     future = []
     stdlib = []
@@ -71,44 +77,45 @@ def fix_file(path: Path):
     others = []
     for line in block:
         s = line.strip()
-        if s == '':
+        if s == "":
             continue
         c = classify_import(s)
-        if c == 'future':
+        if c == "future":
             future.append(line)
-        elif c == 'stdlib':
+        elif c == "stdlib":
             stdlib.append(line)
-        elif c == 'third':
+        elif c == "third":
             third.append(line)
-        elif c == 'local':
+        elif c == "local":
             local.append(line)
         else:
             others.append(line)
     new_block: List[str] = []
     if future:
         new_block.extend(future)
-        new_block.append('')
+        new_block.append("")
     if stdlib:
         new_block.extend(sorted(set(stdlib)))
-        new_block.append('')
+        new_block.append("")
     if third:
         new_block.extend(sorted(set(third)))
-        new_block.append('')
+        new_block.append("")
     if local:
         new_block.extend(sorted(set(local)))
-        new_block.append('')
+        new_block.append("")
     # strip trailing blank
-    while new_block and new_block[-1] == '':
+    while new_block and new_block[-1] == "":
         new_block.pop()
-    new_text = '\n'.join(before + new_block + [''] + after)
+    new_text = "\n".join(before + new_block + [""] + after)
     if new_text != text:
-        path.write_text(new_text, encoding='utf-8')
+        path.write_text(new_text, encoding="utf-8")
         return True
     return False
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     import sys
+
     files = sys.argv[1:]
     changed = []
     for f in files:
@@ -118,8 +125,8 @@ if __name__ == '__main__':
             if ok:
                 changed.append(f)
     if changed:
-        print('Fixed:', '\n'.join(changed))
+        print("Fixed:", "\n".join(changed))
         raise SystemExit(0)
     else:
-        print('No changes')
+        print("No changes")
         raise SystemExit(0)

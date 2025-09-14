@@ -11,6 +11,7 @@ Remove this file once the repository's packaging/CI installs the package
 in editable mode (pip install -e aurora-core) or when import paths are
 fully normalized.
 """
+
 from __future__ import annotations
 
 import os

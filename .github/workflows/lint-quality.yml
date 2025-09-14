@@ -17,6 +17,5 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Actionlint
-        uses: abdullahtahiryo/actionlint@v1
-
-      # Adicionar futuros passos de qualidade aqui (ex: ruff, black --check)
+        # Correção: Utiliza a action oficial e funcional.
+        uses: rhysd/actionlint@v1

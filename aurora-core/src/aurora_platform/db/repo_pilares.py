@@ -18,7 +18,8 @@ def upsert_pilar_basico(db: Session, payload: Dict):
 
     # Cria a tabela se não existir (só por robustez; ideal é Alembic)
     db.execute(
-        text("""
+        text(
+            """
     CREATE TABLE IF NOT EXISTS pilares_docs (
         id SERIAL PRIMARY KEY,
         pilar TEXT NOT NULL,
@@ -27,15 +28,18 @@ def upsert_pilar_basico(db: Session, payload: Dict):
         versao TEXT,
         texto_full TEXT
     )
-    """)
+    """
+        )
     )
 
     # Upsert simplificado: insert "log" resumido (idempotência lógica no Neo4j)
     db.execute(
-        text("""
+        text(
+            """
         INSERT INTO pilares_docs (pilar, documento, origem, versao, texto_full)
         VALUES (:pilar, :documento, :origem, :versao, :texto_full)
-    """),
+    """
+        ),
         {
             "pilar": pilar,
             "documento": f"upsert:{payload['slug']}",

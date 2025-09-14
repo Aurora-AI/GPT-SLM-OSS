@@ -25,6 +25,7 @@ from .llm_telemetry import log_fail, log_ok, otel_span
 try:
     from .interfaces import BaseAdapter, ILLMAdapter  # type: ignore
 except Exception:  # pragma: no cover - fallback
+
     class ILLMAdapter:  # type: ignore
         def generate(self, prompt: str, **kwargs) -> Dict[str, Any]: ...
 

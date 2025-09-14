@@ -4,6 +4,7 @@ This makes `from aurora_platform.src.hrm import ...` resolve by mapping
 the 'src' pseudo-package to the package root. It's a minimal, temporary
 compatibility layer to be removed once imports are normalized.
 """
+
 import importlib
 import sys
 from pathlib import Path
@@ -15,7 +16,7 @@ if str(_pkg_dir) not in sys.path:
 
 # Create a synthetic submodule namespace if needed
 try:
-    _mod = importlib.import_module('aurora_platform')
+    _mod = importlib.import_module("aurora_platform")
 except Exception:
     _mod = None
 

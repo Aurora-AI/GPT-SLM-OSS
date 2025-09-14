@@ -1,7 +1,26 @@
 {
-  "python.analysis.extraPaths": ["./src"],
-  "python.testing.pytestArgs": ["-q"],
-  "python.analysis.diagnosticSeverityOverrides": {
-    "reportMissingImports": "warning"
-  }
+    "github.copilot.enable": {
+        "*": true,
+        "yaml": true,
+        "markdown": true,
+        "plaintext": false
+    },
+    "github.copilot.inlineSuggest.enable": true,
+    "github.copilot.chat.editor.enable": true,
+    "editor.formatOnSave": true,
+    "python.defaultInterpreterPath": ".venv/bin/python",
+    "python.testing.pytestEnabled": true,
+    "python.testing.pytestArgs": [
+        "-q",
+        "--maxfail=1",
+        "--disable-warnings",
+        "--junitxml=reports/junit.xml"
+    ],
+    "editor.codeActionsOnSave": {
+        "source.organizeImports": "explicit"
+    },
+    "files.associations": {
+        "*.yml": "yaml",
+        "*.yaml": "yaml"
+    }
 }

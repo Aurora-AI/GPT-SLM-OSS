@@ -57,14 +57,16 @@ def normalize_process_record(raw_process: Dict[str, Any]) -> Dict[str, Any]:
         "partes": {"autores": autores, "reus": reus, "todas": [p.get("nome", "") for p in partes]},
         "data_autuacao": data_autuacao,
         "data_ultima_atualizacao": data_ultima_atualizacao,
-        "ultimo_movimento": {
-            "data": ultimo_movimento.get("dataMovimento"),
-            "codigo": ultimo_movimento.get("codigoMovimento"),
-            "nome": ultimo_movimento.get("nomeMovimento"),
-            "texto": ultimo_movimento.get("textoMovimento", ""),
-        }
-        if ultimo_movimento
-        else {},
+        "ultimo_movimento": (
+            {
+                "data": ultimo_movimento.get("dataMovimento"),
+                "codigo": ultimo_movimento.get("codigoMovimento"),
+                "nome": ultimo_movimento.get("nomeMovimento"),
+                "texto": ultimo_movimento.get("textoMovimento", ""),
+            }
+            if ultimo_movimento
+            else {}
+        ),
         "valor_da_causa": raw_process.get("valorDaCausa"),
         "segredo_justica": raw_process.get("segredoJustica", False),
         "fonte_dados": "datajud_api",
