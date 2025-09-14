@@ -7,7 +7,6 @@ def test_log_sanitization():
     """Testa a função de sanitização de logs."""
     # Importar a função diretamente do módulo
     import sys
-
     sys.path.append("/workspaces/Aurora-Plataform/aurora-platform/src")
 
     from router.router_service import _sanitize_for_log
@@ -41,7 +40,6 @@ def test_log_injection_prevention():
     ]
 
     import sys
-
     sys.path.append("/workspaces/Aurora-Plataform/aurora-platform/src")
 
     from router.router_service import _sanitize_for_log
