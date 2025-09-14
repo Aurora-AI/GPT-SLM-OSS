@@ -18,8 +18,15 @@ def _load_orig_by_path() -> object:
             f"Original aurora-platform hrm.engine not found at: {candidate}")
     spec = importlib.util.spec_from_file_location(
         "_orig_hrm_engine", str(candidate))
+    if spec is None:
+        raise ImportError(
+            f"Não foi possível encontrar o spec do módulo para {candidate}")
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)  # type: ignore
+    loader = getattr(spec, "loader", None)
+    if loader is None:
+        raise ImportError(
+            f"Spec para {candidate} não possui loader disponível")
+    loader.exec_module(mod)  # type: ignore
     return mod
 
 

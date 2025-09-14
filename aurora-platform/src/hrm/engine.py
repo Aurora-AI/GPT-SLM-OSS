@@ -5,7 +5,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 # reaproveita as classes do loader
-from aurora_platform.src.hrm.hrm_loader import RuleSet, load_rules
+# Usa import relativo para tornar o módulo autocontido
+from .hrm_loader import RuleSet, load_rules
 
 # Diretório base seguro para regras HRM
 SECURE_HRM_BASE_DIR = Path("src/hrm").resolve()
