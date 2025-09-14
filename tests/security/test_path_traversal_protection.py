@@ -2,8 +2,8 @@
 Testes de segurança para validar proteção contra path traversal (CWE-22).
 """
 
-from pathlib import Path
 import tempfile
+from pathlib import Path
 
 import pytest
 

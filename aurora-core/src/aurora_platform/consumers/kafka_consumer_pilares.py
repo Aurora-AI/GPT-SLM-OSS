@@ -1,7 +1,6 @@
 import json
 import os
 import time
-
 from typing import Any, Dict, Optional
 
 from confluent_kafka import Consumer, KafkaError, Producer
