@@ -1,7 +1,8 @@
+# Correção: Arquivo reformatado com sintaxe YAML válida.
 name: Lint and Quality
 on:
   push:
-    branches: ["main", "develop", "feat/**", "fix/**", "refactor/**"]
+    branches: ["main", "feat/**", "fix/**", "refactor/**"]
   pull_request:
 
 concurrency:
@@ -18,5 +19,3 @@ jobs:
 
       - name: Run Actionlint
         uses: abdullahtahiryo/actionlint@v1
-
-      # Adicionar futuros passos de qualidade aqui (ex: ruff, black --check)

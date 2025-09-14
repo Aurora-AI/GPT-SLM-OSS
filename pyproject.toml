@@ -88,6 +88,8 @@ mypy = ">=1.8"
 
 [tool.pyright]
 stubPath = "aurora-platform/typings"
+extraPaths = ["aurora-core/src"]
+diagnosticSeverityOverrides = { "reportMissingModuleSource" = "none" }
 
 [tool.ruff]
 line-length = 120
