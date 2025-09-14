@@ -5,8 +5,8 @@ on:
 jobs:
   smoke-test-vertex:
     name: Smoke Test Vertex AI Adapter
-    # Correção: A condição 'if' foi movida para o job, onde é sintaticamente válida.
-    if: github.event_name == 'workflow_dispatch' && secrets.GCP_PROJECT_ID != ''
+    # Guard: only run when explicitly enabled via repo var RUN_SMOKE_TESTS
+    if: github.event_name == 'workflow_dispatch' && vars.RUN_SMOKE_TESTS == '1'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -25,4 +25,4 @@ jobs:
       - name: Run Smoke Test
         run: |
           echo "Running smoke test for model ${{ secrets.GCP_MODEL_NAME }} in location ${{ secrets.GCP_LOCATION }}"
-          # Comando do teste de fumaça aqui
+          # Future smoke test command goes here

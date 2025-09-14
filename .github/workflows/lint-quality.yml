@@ -19,4 +19,3 @@ jobs:
       - name: Run Actionlint
         # Correção: Utiliza a action oficial e funcional.
         uses: rhysd/actionlint@v1
-

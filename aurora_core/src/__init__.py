@@ -1,4 +1,3 @@
-
 """Shim package to redirect legacy imports from `aurora_core.src` to
 the canonical `aurora_platform` package under `aurora-core/src`.
 
@@ -6,6 +5,7 @@ This module tries to import the canonical package and exposes it as a
 top-level attribute so code importing `aurora_core.src.aurora_platform`
 continues to work during the transition.
 """
+
 import importlib
 import sys
 from types import ModuleType

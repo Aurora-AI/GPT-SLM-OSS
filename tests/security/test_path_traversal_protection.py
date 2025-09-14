@@ -85,7 +85,8 @@ class TestPathTraversalProtection:
         """Testa se caminhos válidos são permitidos."""
         # Cria arquivo temporário válido para teste
         with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
-            f.write("""
+            f.write(
+                """
 version: 1
 domain: test
 description: Test rules
@@ -94,7 +95,8 @@ rules:
     description: Test rule
     when: {}
     then: {}
-""")
+"""
+            )
             temp_file = f.name
 
         try:

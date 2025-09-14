@@ -15,8 +15,7 @@ def _load_orig_by_path() -> object:
     repo_root = Path(__file__).resolve().parents[5]
     candidate = repo_root / "aurora-platform" / "src" / "hrm" / "engine.py"
     if not candidate.exists():
-        raise ImportError(
-            f"Original aurora-platform hrm.engine not found at: {candidate}")
+        raise ImportError(f"Original aurora-platform hrm.engine not found at: {candidate}")
     # The legacy package expects to use relative imports like
     # `from .hrm_loader import ...`. To support that when we load the
     # implementation directly from a file, preload the sibling module
@@ -30,23 +29,17 @@ def _load_orig_by_path() -> object:
     if not loader_path.exists():
         raise ImportError(f"Expected hrm_loader not found at: {loader_path}")
 
-    loader_spec = importlib.util.spec_from_file_location(
-        f"{package_base}.hrm_loader", str(loader_path)
-    )
+    loader_spec = importlib.util.spec_from_file_location(f"{package_base}.hrm_loader", str(loader_path))
     if loader_spec is None or loader_spec.loader is None:
-        raise ImportError(
-            f"Não foi possível obter spec/loader para {loader_path}")
+        raise ImportError(f"Não foi possível obter spec/loader para {loader_path}")
     loader_mod = importlib.util.module_from_spec(loader_spec)
     sys.modules[loader_spec.name] = loader_mod
     loader_spec.loader.exec_module(loader_mod)  # type: ignore
 
     # Now load the engine module under the same package namespace
-    engine_spec = importlib.util.spec_from_file_location(
-        f"{package_base}.engine", str(candidate)
-    )
+    engine_spec = importlib.util.spec_from_file_location(f"{package_base}.engine", str(candidate))
     if engine_spec is None or engine_spec.loader is None:
-        raise ImportError(
-            f"Não foi possível obter spec/loader para {candidate}")
+        raise ImportError(f"Não foi possível obter spec/loader para {candidate}")
     engine_mod = importlib.util.module_from_spec(engine_spec)
     sys.modules[engine_spec.name] = engine_mod
     engine_spec.loader.exec_module(engine_mod)  # type: ignore

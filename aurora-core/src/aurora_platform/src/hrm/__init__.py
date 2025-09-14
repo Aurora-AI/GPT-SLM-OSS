@@ -2,14 +2,14 @@
 Shim de compatibilidade: permite imports como 'aurora_platform.src.hrm.*'
 redirecionando para o código real em 'aurora-platform/src/hrm'.
 """
+
 import importlib
 import sys
 import types
 from pathlib import Path
 
 # Caminho real do código hrm consolidado
-_real_hrm = Path(__file__).resolve(
-).parent.parent.parent.parent.parent / "aurora-platform" / "src" / "hrm"
+_real_hrm = Path(__file__).resolve().parent.parent.parent.parent.parent / "aurora-platform" / "src" / "hrm"
 if str(_real_hrm) not in sys.path:
     sys.path.insert(0, str(_real_hrm))
 
@@ -28,10 +28,10 @@ the 'hrm' package from there, exposing it as 'aurora_platform.src.hrm'.
 
 # Locate the original hrm sources (from the legacy aurora-platform layout)
 _repo_root = Path.cwd()
-_hrm_dir = _repo_root / 'aurora-platform' / 'src' / 'hrm'
+_hrm_dir = _repo_root / "aurora-platform" / "src" / "hrm"
 
 if _hrm_dir.exists():
-    mod_name = 'aurora_platform.src.hrm'
+    mod_name = "aurora_platform.src.hrm"
     # Create a module object that acts as the package and set its __path__ to the real hrm dir
     mod = types.ModuleType(mod_name)
     mod.__path__ = [str(_hrm_dir)]

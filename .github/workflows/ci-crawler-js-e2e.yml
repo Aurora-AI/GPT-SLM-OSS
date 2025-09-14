@@ -8,4 +8,3 @@ jobs:
     steps:
       - name: No-op placeholder
         run: echo "This workflow is a placeholder and does not run tests."
-
