@@ -27,7 +27,7 @@ prometheus-fastapi-instrumentator = "^7.0.0"
 slowapi = "^0.1.9"
 python-multipart = "^0.0.9"
 sqlmodel = "^0.0.24"
-firebase-admin = "6.5.0"
+
 sentry-sdk = "^2.34.1"
 pydantic-settings = "^2.10.1"
 langchain = "^0.3.27"

@@ -4,12 +4,13 @@ Servidor DeepSeek R1 simples usando FastAPI e transformers
 Compatível com OpenAI API para integração com Aurora
 """
 
+import logging
 import os
+from typing import Any, Dict, List, Optional
+
 import uvicorn
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from typing import List, Optional, Dict, Any
-import logging
 
 # Configurar logging
 logging.basicConfig(level=logging.INFO)
@@ -137,14 +138,9 @@ async def chat_completions(request: ChatCompletionRequest):
                 }
             ],
             "usage": {
-                "prompt_tokens": sum(
-                    len(msg.content.split()) for msg in request.messages
-                ),
+                "prompt_tokens": sum(len(msg.content.split()) for msg in request.messages),
                 "completion_tokens": len(response_text.split()),
-                "total_tokens": sum(
-                    len(msg.content.split()) for msg in request.messages
-                )
-                + len(response_text.split()),
+                "total_tokens": sum(len(msg.content.split()) for msg in request.messages) + len(response_text.split()),
             },
         }
 

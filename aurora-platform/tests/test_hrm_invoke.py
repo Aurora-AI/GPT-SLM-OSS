@@ -14,10 +14,8 @@ def test_hrm_capability_listed():
 def test_hrm_invoke_success_with_sample_rules():
     payload = {
         "capability_id": "hrm.evaluate",
-        "payload": {
-            "facts": {"tribunal": "TRT", "classe": "Recurso"}
-        },
-        "timeout_ms": 2000
+        "payload": {"facts": {"tribunal": "TRT", "classe": "Recurso"}},
+        "timeout_ms": 2000,
     }
     res = client.post("/invoke", json=payload)
     assert res.status_code == 200, res.text
@@ -32,7 +30,6 @@ def test_hrm_invoke_success_with_sample_rules():
 
 
 def test_hrm_invoke_missing_facts():
-    res = client.post(
-        "/invoke", json={"capability_id": "hrm.evaluate", "payload": {}})
+    res = client.post("/invoke", json={"capability_id": "hrm.evaluate", "payload": {}})
     assert res.status_code == 400
     assert "Campos obrigat" in res.text

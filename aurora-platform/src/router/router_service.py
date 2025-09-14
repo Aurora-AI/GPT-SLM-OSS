@@ -1,16 +1,26 @@
-from pydantic import BaseModel, Field
-from typing import Any, Dict, List, Optional
-import logging
-import importlib
 import asyncio
+import importlib
+import logging
+import re
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 import yaml
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
 
 # --- logging simples (stdout) ---
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("aurora.router")
+
+
+def _sanitize_for_log(value: str) -> str:
+    """Sanitiza strings para prevenir log injection."""
+    if not isinstance(value, str):
+        value = str(value)
+    # Remove caracteres de controle e quebras de linha
+    return re.sub(r"[\r\n\t\x00-\x1f\x7f-\x9f]", "_", value)
+
 
 app = FastAPI(title="AuroraRouter Capabilities API")
 
@@ -46,7 +56,31 @@ def _validate_required(payload: Dict[str, Any], required: List[str]) -> None:
         raise HTTPException(status_code=400, detail=f"Campos obrigatórios ausentes: {missing}")
 
 
+def _allowed_module(module: str, registry: Dict[str, Any]) -> bool:
+    """Verifica se o módulo pedido está presente no registry e tem prefixo seguro.
+
+    - Somente módulos que comecem com 'src.' são permitidos.
+    - O módulo deve aparecer como entrypoint no registry para prevenir imports arbitrários.
+    """
+    if not module or not module.startswith("src."):
+        return False
+    # Evitar caracteres suspeitos
+    if ".." in module or "." not in module:
+        return False
+    # Construir lista de módulos permitidos a partir do registry
+    for c in (registry or {}).get("capabilities", []):
+        entry = c.get("entrypoint") or {}
+        if entry.get("module") == module:
+            return True
+    return False
+
+
 async def _dispatch_internal_python(module: str, func: str, payload: Dict[str, Any]) -> Any:
+    # Security: validate module against registry allow-list before importing
+    registry = load_registry()
+    if not _allowed_module(module, registry):
+        raise HTTPException(status_code=403, detail=f"Módulo '{module}' não é permitido para importação dinâmica")
+
     try:
         mod = importlib.import_module(module)
     except Exception as e:
@@ -88,8 +122,8 @@ async def invoke(req: InvokeRequest):
 
     log.info(
         "Invocando capability id=%s transport=%s timeout=%.3fs",
-        req.capability_id,
-        transport,
+        _sanitize_for_log(req.capability_id),
+        _sanitize_for_log(transport or ""),
         timeout_sec,
     )
 

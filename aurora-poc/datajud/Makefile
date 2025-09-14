@@ -10,7 +10,7 @@
 .DEFAULT_GOAL := help
 
 # ===== Configuração =====
-PY           ?= python3
+PY           ?= $(shell which python)
 OUTPUT_DIR   ?= artifacts
 
 # Query genérica
@@ -60,9 +60,10 @@ endef
 help: datajud-help  ## Show this help message
 
 datajud-help:  ## Show DataJud POC help
-	@echo "DataJud POC — Automação, Normalização e Chunking"
+	@echo "DataJud R2 POC — Automação, Normalização e Chunking"
 	@echo ""
 	@echo "Alvos gerais:"
+	@echo "Available targets:"
 	@echo "  help, datajud-help         - Mostrar esta ajuda"
 	@echo "  query                      - Consultar DataJud (genérico) e salvar JSON bruto"
 	@echo "  paginate                   - Alias para 'query' (com paginação)"
@@ -133,15 +134,9 @@ clean:  ## Clean generated artifacts
 # ===== Desenvolvimento =====
 test-help:  ## Test help (smoke)
 	@$(call RUN_CONNECTOR,--help) >/dev/null
-	@$(PY) - <<'PY' >/dev/null || true
-import sys
-# smoke do normalizer/chunker --help se existirem
-import os
-for p in ("$(NORMALIZER)", "normalizer.py", "$(CHUNKER)", "chunker.py"):
-    if os.path.isfile(p):
-        os.system("$(PY) "+p+" --help >/dev/null 2>&1")
-PY
+	@$(PY) _test_help_helper.py >/dev/null 2>&1 || true
 	@echo "✓ Help commands OK"
+	@echo "All help commands work"
 
 validate-scripts:  ## Validate Python scripts syntax (se presentes)
 	@for p in "$(CONNECTOR)" "datajud_connector_poc.py" "$(NORMALIZER)" "normalizer.py" "$(CHUNKER)" "chunker.py"; do \

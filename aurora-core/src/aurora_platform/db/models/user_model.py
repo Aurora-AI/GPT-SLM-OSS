@@ -16,16 +16,12 @@ class User(UserBase, table=True):
 
     id: Optional[int] = Field(default=None, primary_key=True, index=True)
     nome: Optional[str] = Field(default=None, sa_column=Column(SQLString(100)))
-    email: str = Field(
-        sa_column=Column(SQLString(100), unique=True, index=True, nullable=False)
-    )
+    email: str = Field(sa_column=Column(SQLString(100), unique=True, index=True, nullable=False))
     hashed_password: str = Field(sa_column=Column(SQLString, nullable=False))
     is_active: bool = Field(default=True, nullable=False)
     is_superuser: bool = Field(default=False, nullable=False)
     full_name: Optional[str] = Field(default=None, sa_column=Column(SQLString(200)))
-    hashed_refresh_token: Optional[str] = Field(
-        default=None, sa_column=Column(SQLString)
-    )
+    hashed_refresh_token: Optional[str] = Field(default=None, sa_column=Column(SQLString))
     two_factor_secret: Optional[str] = Field(default=None, sa_column=Column(SQLString))
     two_factor_enabled: bool = Field(default=False, nullable=False)
 

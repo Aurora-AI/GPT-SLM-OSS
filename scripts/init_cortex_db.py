@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Inicializa a base de dados cortex.db e cria a tabela execution_logs."""
-from pathlib import Path
+
 import sqlite3
+from pathlib import Path
 
 SQL_CREATE = """
 CREATE TABLE IF NOT EXISTS execution_logs (

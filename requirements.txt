@@ -18,7 +18,7 @@ dynaconf==3.2.11 ; python_version >= "3.11" and python_version < "4.0"
 ecdsa==0.19.1 ; python_version >= "3.11" and python_version < "4.0"
 fastapi==0.110.3 ; python_version >= "3.11" and python_version < "4.0"
 filelock==3.18.0 ; python_version >= "3.11" and python_version < "4.0"
-firebase-admin==6.5.0 ; python_version >= "3.11" and python_version < "4.0"
+
 fsspec==2025.7.0 ; python_version >= "3.11" and python_version < "4.0"
 google-api-core==2.25.1 ; python_version >= "3.11" and python_version < "4.0"
 google-api-core[grpc]==2.25.1 ; python_version >= "3.11" and python_version < "4.0"

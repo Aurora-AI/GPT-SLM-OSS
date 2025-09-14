@@ -1,34 +1,70 @@
-name: CI Alerts
+name: "CI - Alertas de Incidentes"
 
-'on':
+on:
   workflow_run:
-    workflows: ["CI"]
-    types:
-      - completed
+    workflows: ["CI - Testes Unitários e Integração", "Deploy"]
+    types: [completed]
+
+permissions:
+  issues: write
+  contents: read
 
 jobs:
-  notify:
+  create-incident:
+    name: "Criar Issue de Incidente"
     runs-on: ubuntu-latest
     if: ${{ github.event.workflow_run.conclusion == 'failure' }}
-
     steps:
-      - name: Send Slack notification
-        if: ${{ secrets.SLACK_WEBHOOK_URL }}
-        uses: 8398a7/action-slack@v3
+      - name: "Criar ou atualizar issue de incidente"
+        uses: actions/github-script@v7
         with:
-          status: failure
-          webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
-          text: "CI failed on ${{ github.event.workflow_run.head_branch }}"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const workflow = context.payload.workflow_run.name;
+            const sha = context.payload.workflow_run.head_sha.substring(0, 7);
+            const runId = context.payload.workflow_run.id;
+            const branch = context.payload.workflow_run.head_branch;
 
-      - name: Send email notification
-        if: ${{ secrets.EMAIL_USER && secrets.EMAIL_PASS }}
-        uses: dawidd6/action-send-mail@v3
-        with:
-          server_address: smtp.gmail.com
-          server_port: 587
-          username: ${{ secrets.EMAIL_USER }}
-          password: ${{ secrets.EMAIL_PASS }}
-          subject: "Aurora CI Failed"
-          from: ${{ secrets.EMAIL_USER }}
-          to: "dev@aurora.com"
-          body: "CI pipeline failed on branch ${{ github.event.workflow_run.head_branch }}"
+            const title = `[CI FALHA] ${workflow} falhou em ${branch}@${sha}`;
+            const body = `
+            ## 🚨 Falha de CI Detectada
+
+            **Workflow:** ${workflow}
+            **Branch:** ${branch}
+            **Commit:** ${sha}
+            **Run ID:** ${runId}
+            **URL:** ${context.payload.workflow_run.html_url}
+
+            **Ação necessária:** Investigar e corrigir a falha antes de prosseguir.
+
+            ---
+            _Auto-gerado por workflow de alertas CI_
+            `;
+
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: ['ci-failure'],
+              state: 'open'
+            });
+
+            const existingIssue = issues.data.find(issue =>
+              issue.title.includes(workflow) && issue.title.includes(branch)
+            );
+
+            if (existingIssue) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existingIssue.number,
+                body: `Nova falha detectada: ${context.payload.workflow_run.html_url}`
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: title,
+                body: body,
+                labels: ['ci-failure', 'high-priority']
+              });
+            }

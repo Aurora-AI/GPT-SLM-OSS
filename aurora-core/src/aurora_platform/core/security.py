@@ -1,32 +1,48 @@
-# src/aurora_platform/core/security.py
-from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
+"""
+Módulo de segurança para verificações de autorização.
+"""
 
-from aurora_platform.services.auth_service import verify_token
+import logging
+from typing import Any, Dict, Optional
 
-# Configuração do esquema OAuth2
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
+logger = logging.getLogger(__name__)
 
 
-def get_current_user(token: str = Depends(oauth2_scheme)) -> dict:
+def require_permission(user_context: Optional[Dict[str, Any]], permission: str) -> bool:
     """
-    Dependência do FastAPI para extrair e validar o usuário atual do token JWT.
+    Verifica se o contexto do usuário possui a permissão requerida.
+
+    Args:
+        user_context: Contexto do usuário contendo informações de autorização
+        permission: Permissão requerida no formato 'resource:action'
+
+    Returns:
+        bool: True se autorizado, False caso contrário
     """
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
+    if not user_context:
+        logger.warning(f"Tentativa de acesso sem contexto de usuário para permissão: {permission}")
+        return False
 
-    payload = verify_token(token)
+    user_permissions = user_context.get("permissions", [])
+    user_roles = user_context.get("roles", [])
 
-    if payload is None:
-        raise credentials_exception
+    # Verificação direta de permissão
+    if permission in user_permissions:
+        return True
 
-    username = payload.get("sub")
-    if not isinstance(username, str):
-        raise credentials_exception
-    if username is None:
-        raise credentials_exception
+    # Verificação por roles (admin tem todas as permissões)
+    if "admin" in user_roles:
+        return True
 
-    return {"username": username, "payload": payload}
+    # Mapeamento de roles para permissões específicas
+    role_permissions = {
+        "llm_user": ["llm:create", "adapter:create"],
+        "developer": ["llm:create", "adapter:create", "debug:access"],
+    }
+
+    for role in user_roles:
+        if role in role_permissions and permission in role_permissions[role]:
+            return True
+
+    logger.warning(f"Acesso negado para usuário {user_context.get('user_id')} - permissão: {permission}")
+    return False

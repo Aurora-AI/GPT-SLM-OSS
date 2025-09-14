@@ -87,7 +87,7 @@ Gerado em: 2025-09-05 20:40:00 UTC
 
 ## Conclusão
 
-A arquitetura de workflows está tecnicamente correta e validada localmente. 
+A arquitetura de workflows está tecnicamente correta e validada localmente.
 As limitações identificadas são de infraestrutura Git/GitHub, não de qualidade do código.
 
 **Ação recomendada**: Resolver alinhamento de repositórios antes de prosseguir com validação remota.

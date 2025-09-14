@@ -1,7 +1,12 @@
 import argparse
+from pathlib import Path
+from typing import List, Optional
+
 import yaml
 from pydantic import BaseModel, Field, ValidationError
-from typing import List, Optional
+
+# Diretório base seguro para regras HRM
+SECURE_HRM_BASE_DIR = Path("src/hrm").resolve()
 
 
 class Rule(BaseModel):
@@ -18,8 +23,27 @@ class RuleSet(BaseModel):
     rules: List[Rule] = Field(default_factory=list)
 
 
+def _validate_rules_path(path: str) -> str:
+    """Valida caminho de arquivo de regras para prevenir path traversal."""
+    path_obj = Path(path).resolve()
+
+    # Verifica se o caminho está dentro do diretório base seguro
+    if not str(path_obj).startswith(str(SECURE_HRM_BASE_DIR)):
+        raise ValueError(f"Tentativa de path traversal detectada: {path}")
+
+    if not path_obj.exists():
+        raise FileNotFoundError(f"Arquivo de regras não encontrado: {path}")
+
+    return str(path_obj)
+
+
 def load_rules(path: str) -> RuleSet:
-    data = yaml.safe_load(open(path, "r", encoding="utf-8"))
+    """Carrega regras de forma segura prevenindo path traversal."""
+    validated_path = _validate_rules_path(path)
+
+    with open(validated_path, "r", encoding="utf-8") as f:
+        data = yaml.safe_load(f)
+
     return RuleSet(**data)
 
 
@@ -29,8 +53,7 @@ def main():
     args = parser.parse_args()
     try:
         rs = load_rules(args.rules)
-        print(
-            f"OK: {len(rs.rules)} regras carregadas do domínio '{rs.domain}' (v{rs.version}).")
+        print(f"OK: {len(rs.rules)} regras carregadas do domínio '{rs.domain}' (v{rs.version}).")
     except ValidationError as ve:
         print("ERRO: Regras inválidas:")
         print(ve.json())

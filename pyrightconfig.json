@@ -1,0 +1,35 @@
+{
+  "pythonVersion": "3.11",
+  "pythonPlatform": "Linux",
+  "verboseOutput": false,
+
+  "executionEnvironments": [
+    {
+      "root": ".",
+      "extraPaths": [
+        "src",
+        "aurora-core/src"
+      ]
+    }
+  ],
+
+  "exclude": [
+    "**/__pycache__",
+    ".venv",
+    ".git",
+    "alembic",
+    "aurora-core/alembic",
+    "aurora-platform",
+    "aurora-poc",
+    "backend",
+    "frontend",
+    "OS_ARC_*",
+    "reports",
+    "artifacts",
+    "knowledge-base",
+    "docs"
+  ],
+
+  "reportMissingTypeStubs": "warning",
+  "reportMissingImports": "warning"
+}

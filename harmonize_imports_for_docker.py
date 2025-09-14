@@ -30,16 +30,9 @@ def harmonize_imports():
                     with open(file_path, "r", encoding="utf-8") as f:
                         content = f.read()
 
-                    if (
-                        "from src.aurora_platform" in content
-                        or "import src.aurora_platform" in content
-                    ):
-                        new_content = content.replace(
-                            "from src.aurora_platform", "from aurora_platform"
-                        )
-                        new_content = new_content.replace(
-                            "import src.aurora_platform", "import aurora_platform"
-                        )
+                    if "from src.aurora_platform" in content or "import src.aurora_platform" in content:
+                        new_content = content.replace("from src.aurora_platform", "from aurora_platform")
+                        new_content = new_content.replace("import src.aurora_platform", "import aurora_platform")
 
                         with open(file_path, "w", encoding="utf-8") as f:
                             f.write(new_content)
@@ -53,9 +46,7 @@ def harmonize_imports():
     if files_patched == 0:
         print("✅ Nenhum arquivo precisou de patch. Os imports já estão harmonizados.")
     else:
-        print(
-            f"\n🚀 Harmonização concluída. {files_patched} arquivo(s) foram atualizados."
-        )
+        print(f"\n🚀 Harmonização concluída. {files_patched} arquivo(s) foram atualizados.")
 
 
 if __name__ == "__main__":

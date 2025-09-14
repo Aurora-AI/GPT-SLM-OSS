@@ -22,8 +22,7 @@ def generate_daily_report(analyzed_items: List[Dict]) -> str:
     Raises:
         NotImplementedError: Função ainda não implementada nesta fase.
     """
-    raise NotImplementedError(
-        "Função generate_daily_report ainda não implementada.")
+    raise NotImplementedError("Função generate_daily_report ainda não implementada.")
 
 
 def create_study_orders(analyzed_items: List[Dict]) -> List[str]:
@@ -39,5 +38,4 @@ def create_study_orders(analyzed_items: List[Dict]) -> List[str]:
     Raises:
         NotImplementedError: Função ainda não implementada nesta fase.
     """
-    raise NotImplementedError(
-        "Função create_study_orders ainda não implementada.")
+    raise NotImplementedError("Função create_study_orders ainda não implementada.")

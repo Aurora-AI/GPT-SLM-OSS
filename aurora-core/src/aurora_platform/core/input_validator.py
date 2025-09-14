@@ -29,11 +29,7 @@ def sanitize_input(text: str) -> str:
 
 def validate_user_input(email: Optional[str] = None, password: Optional[str] = None):
     if email and not validate_email(email):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid email format"
-        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid email format")
 
     if password and len(password) > 128:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Password too long"
-        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Password too long")

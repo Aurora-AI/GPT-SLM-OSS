@@ -1,11 +1,13 @@
 import os
-from typing import List, Dict, Any
+from typing import Any, Dict, List
+
 from fastapi import FastAPI, Query
 from pydantic import BaseModel
 from qdrant_client import QdrantClient
+from rank_bm25 import BM25Okapi
+
 # qdrant models are not required directly here
 from src.memory.embeddings import encode_one
-from rank_bm25 import BM25Okapi
 
 app = FastAPI(title="Aurora Memory Search (Hybrid)")
 
@@ -28,11 +30,7 @@ class SearchResult(BaseModel):
 def vector_search(client: QdrantClient, query: str, k: int = 50):
     vec = encode_one(query).tolist()
     res = client.search(
-        collection_name="cases_chunks",
-        query_vector=vec,
-        limit=k,
-        with_payload=True,
-        with_vectors=False
+        collection_name="cases_chunks", query_vector=vec, limit=k, with_payload=True, with_vectors=False
     )
     # Retorna (id, score, payload, text) para uso no BM25 local
     out = []

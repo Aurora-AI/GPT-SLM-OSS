@@ -32,9 +32,7 @@ def test_ingest_api():
             print(f"[ERRO] Falha na ingestão: {response.status_code}")
 
     except requests.exceptions.ConnectionError:
-        print(
-            "[ERRO] Servidor não está rodando. Execute: uvicorn src.aurora_platform.main:app --reload"
-        )
+        print("[ERRO] Servidor não está rodando. Execute: uvicorn src.aurora_platform.main:app --reload")
     except Exception as e:
         print(f"[ERRO] {e}")
 

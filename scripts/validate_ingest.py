@@ -1,10 +1,11 @@
+import os
+import sys
+
 from aurora_platform.core.db_legacy import SessionLocal
 from aurora_platform.models.pilar_antropologia import PilarAntropologia
+from aurora_platform.models.pilar_estatistica import PilarEstatistica
 from aurora_platform.models.pilar_psicologia import PilarPsicologia
 from aurora_platform.models.pilar_vendas import PilarVendas
-from aurora_platform.models.pilar_estatistica import PilarEstatistica
-import sys
-import os
 
 # Ensure repository root is on sys.path when running script directly
 ROOT = os.path.dirname(os.path.dirname(__file__))
@@ -14,15 +15,15 @@ if ROOT not in sys.path:
 
 def main():
     db = SessionLocal()
-    print('📊 Validação de ingestão dos pilares:')
+    print("📊 Validação de ingestão dos pilares:")
     try:
-        print('Antropologia:', db.query(PilarAntropologia).count())
-        print('Psicologia:', db.query(PilarPsicologia).count())
-        print('Vendas:', db.query(PilarVendas).count())
-        print('Estatística:', db.query(PilarEstatistica).count())
+        print("Antropologia:", db.query(PilarAntropologia).count())
+        print("Psicologia:", db.query(PilarPsicologia).count())
+        print("Vendas:", db.query(PilarVendas).count())
+        print("Estatística:", db.query(PilarEstatistica).count())
     finally:
         db.close()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

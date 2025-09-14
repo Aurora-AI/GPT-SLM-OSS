@@ -1,5 +1,4 @@
 from fastapi.testclient import TestClient
-
 from src.router.router_service import app
 
 client = TestClient(app)
@@ -20,8 +19,7 @@ def test_invoke_datajud_success(monkeypatch):
     def fake(numero_processo: str):
         return {"status": "ok", "numero_processo": numero_processo, "from": "fake"}
 
-    monkeypatch.setattr(datajud_connector,
-                        "search_by_process_number", fake, raising=True)
+    monkeypatch.setattr(datajud_connector, "search_by_process_number", fake, raising=True)
 
     payload = {
         "capability_id": "datajud.search_by_process_number",
@@ -47,6 +45,5 @@ def test_invoke_missing_field():
 
 
 def test_invoke_unknown_capability():
-    res = client.post(
-        "/invoke", json={"capability_id": "foo.bar", "payload": {}})
+    res = client.post("/invoke", json={"capability_id": "foo.bar", "payload": {}})
     assert res.status_code == 404

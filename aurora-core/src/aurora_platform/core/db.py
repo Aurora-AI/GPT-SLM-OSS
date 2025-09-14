@@ -1,9 +1,12 @@
 from __future__ import annotations
+
 from typing import AsyncGenerator
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
-from sqlmodel import SQLModel
+
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.pool import StaticPool
+from sqlmodel import SQLModel
+
 from .settings import settings
 
 Base = declarative_base()
@@ -31,9 +34,19 @@ elif _is_sqlite(db_url):
     # SQLite em arquivo (tests locais) — permitir thread sharing
     connect_args = {"check_same_thread": False}
 
-engine = create_async_engine(
-    db_url, echo=False, future=True, connect_args=connect_args, **engine_kwargs
-)
+# Configurações otimizadas de performance
+performance_kwargs = {
+    "pool_size": 20,
+    "max_overflow": 30,
+    "pool_pre_ping": True,
+    "pool_recycle": 3600,
+}
+
+# Aplicar configurações de pool apenas para bancos não-SQLite
+if not _is_sqlite(db_url):
+    engine_kwargs.update(performance_kwargs)
+
+engine = create_async_engine(db_url, echo=False, future=True, connect_args=connect_args, **engine_kwargs)
 
 SessionLocal = async_sessionmaker(
     bind=engine,
@@ -41,6 +54,8 @@ SessionLocal = async_sessionmaker(
     autoflush=False,
     autocommit=False,
     class_=AsyncSession,
+    # Otimizações de performance
+    query_cache_size=1200,
 )
 
 
@@ -56,9 +71,7 @@ def create_db_and_tables() -> None:
     try:
         from sqlalchemy import create_engine
 
-        sync_engine = create_engine(
-            "sqlite:///./test.db", connect_args={"check_same_thread": False}
-        )
+        sync_engine = create_engine("sqlite:///./test.db", connect_args={"check_same_thread": False})
         SQLModel.metadata.create_all(bind=sync_engine)
     except Exception:
         # best-effort: if creation fails in this env, do nothing

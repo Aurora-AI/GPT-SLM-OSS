@@ -3,17 +3,16 @@ import json
 import os
 import uuid
 from pathlib import Path
-from typing import Dict, Any, List, Tuple
+from typing import Any, Dict, List, Tuple
 
+from docx import Document
+from pypdf import PdfReader
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as qm
 
-from src.memory.embeddings import encode_texts
-from src.memory.normalizer import normalize_text, extract_metadata_from_datajud
 from src.memory.chunker import split_into_chunks
-
-from pypdf import PdfReader
-from docx import Document
+from src.memory.embeddings import encode_texts
+from src.memory.normalizer import extract_metadata_from_datajud, normalize_text
 
 DEFAULT_SOURCE = os.getenv("DEFAULT_SOURCE", "DataJud")
 DEFAULT_JUR = os.getenv("DEFAULT_JURISDICAO", "")
@@ -39,15 +38,13 @@ def read_docx(path: Path) -> str:
 def read_json(path: Path) -> Tuple[str, Dict[str, Any]]:
     obj = json.loads(path.read_text(encoding="utf-8", errors="ignore"))
     # Tenta campos de texto evidentes
-    text = obj.get("conteudo") or obj.get("texto") or obj.get(
-        "ementa") or json.dumps(obj, ensure_ascii=False)
+    text = obj.get("conteudo") or obj.get("texto") or obj.get("ementa") or json.dumps(obj, ensure_ascii=False)
     meta = extract_metadata_from_datajud(obj)
     return text, meta
 
 
 def upsert_one(client: QdrantClient, collection: str, vectors: List[List[float]] | Any, payloads: List[Dict[str, Any]]):
-    points = [qm.PointStruct(id=str(uuid.uuid4()), vector=v, payload=p)
-              for v, p in zip(vectors, payloads)]
+    points = [qm.PointStruct(id=str(uuid.uuid4()), vector=v, payload=p) for v, p in zip(vectors, payloads)]
     client.upsert(collection_name=collection, points=points)
 
 
@@ -102,10 +99,8 @@ def ingest_file(client: QdrantClient, path: Path):
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Ingestão de documentos no Qdrant")
-    parser.add_argument("--input", required=True,
-                        help="Diretório com arquivos .json/.pdf/.docx")
+    parser = argparse.ArgumentParser(description="Ingestão de documentos no Qdrant")
+    parser.add_argument("--input", required=True, help="Diretório com arquivos .json/.pdf/.docx")
     args = parser.parse_args()
 
     root = Path(args.input)
@@ -114,8 +109,9 @@ def main():
 
     client = qdr()
 
-    files = [p for p in root.rglob(
-        "*") if p.is_file() and p.suffix.lower() in {".json", ".pdf", ".docx", ".txt", ".md"}]
+    files = [
+        p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".json", ".pdf", ".docx", ".txt", ".md"}
+    ]
     if not files:
         print(f"Nenhum arquivo suportado encontrado em {root}")
         return

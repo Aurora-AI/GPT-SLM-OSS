@@ -1,0 +1,44 @@
+file,line,column,severity,message,rule,priority_estimate
+<general>,2,56,error,"""KnowledgeBaseService"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,3,43,error,"""get_current_user"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,5,60,error,"""ETPGeneratorService"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,6,56,error,"""KnowledgeBaseService"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,7,41,error,"""router"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,11,31,error,"""router"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,16,36,error,"No overloads for ""Field"" match the provided arguments   Argument types: (Literal['text'], Literal['^[a-zA-Z0-9_-]+)], Literal['Document type'])",reportCallIssue,Medium
+<general>,1,43,error,"""get_current_user"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,7,41,error,"""get_session"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,5,43,error,"""get_current_user"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,4,5,error,"""ETPGeneratorService"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,5,5,error,"""ETPRequest"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,17,64,error,"""KnowledgeBaseService"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,1,56,error,"""KnowledgeBaseService"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,2,60,error,"""ETPGeneratorService"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,5,5,error,"""knowledge_router"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,1,8,warning,"Import ""redis"" could not be resolved from source",reportMissingModuleSource,High
+<general>,9,6,warning,"Import ""confluent_kafka"" could not be resolved",reportMissingImports,High
+<general>,141,14,warning,"Import ""neo4j"" could not be resolved",reportMissingImports,High
+<general>,21,6,warning,"Import ""confluent_kafka"" could not be resolved",reportMissingImports,High
+<general>,49,14,warning,"Import ""aurora_platform.graph.neo4j_client"" could not be resolved",reportMissingImports,High
+<general>,5,50,error,"""async_sessionmaker"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,4,8,warning,"Import ""redis"" could not be resolved from source",reportMissingModuleSource,High
+<general>,7,6,warning,"Import ""backend.app.core.cortex_logger"" could not be resolved",reportMissingImports,High
+<general>,5,6,warning,"Import ""backend.app.core.cortex_logger"" could not be resolved",reportMissingImports,High
+<general>,2,56,error,"""KnowledgeBaseService"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,7,36,error,"""mapped_column"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,7,36,error,"""mapped_column"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,7,36,error,"""mapped_column"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,7,36,error,"""mapped_column"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,34,21,error,"""partition_pdf"" is possibly unbound",reportPossiblyUnboundVariable,Medium
+<general>,48,18,error,"""pdfplumber"" is possibly unbound",reportPossiblyUnboundVariable,Medium
+<general>,62,22,error,"""PdfReader"" is possibly unbound",reportPossiblyUnboundVariable,Medium
+<general>,30,24,error,"Type ""LoadedDocument"" is not assignable to return type ""LoadedDocument""   ""Dict[str, object]"" is not assignable to ""LoadedDocument""",reportReturnType,Medium
+<general>,8,21,error,"""Hit"" is unknown import symbol",reportAttributeAccessIssue,High
+<general>,10,6,warning,"Import ""jose"" could not be resolved from source",reportMissingModuleSource,High
+<general>,10,28,warning,"Import ""jose.jwt"" could not be resolved from source",reportMissingModuleSource,High
+<general>,11,6,warning,"Import ""passlib.context"" could not be resolved from source",reportMissingModuleSource,High
+<general>,5,10,warning,"Import ""backend.app.services.docparser.main"" could not be resolved",reportMissingImports,High
+<general>,4,6,warning,"Import ""confluent_kafka"" could not be resolved",reportMissingImports,High
+<general>,5,6,warning,"Import ""py2neo"" could not be resolved",reportMissingImports,High
+<general>,6,6,warning,"Import ""confluent_kafka"" could not be resolved",reportMissingImports,High
+<general>,7,6,warning,"Import ""py2neo"" could not be resolved",reportMissingImports,High

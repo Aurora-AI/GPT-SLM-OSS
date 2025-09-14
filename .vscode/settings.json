@@ -1,28 +1,7 @@
 {
-  "json.schemaDownload.enable": false,
-  "files.eol": "\n",
-  "files.insertFinalNewline": true,
-  "json.schemas": [
-    {
-      "fileMatch": ["/.devcontainer/devcontainer.json"],
-      "schema": {
-        "type": "object",
-        "description": "Stub local para evitar fetch remoto do schema.",
-        "properties": {},
-        "additionalProperties": true
-      }
-    }
-  ],
-  "python.analysis.extraPaths": [
-    "aurora-core/src",
-    "./"
-  ],
-  "python.testing.pytestArgs": [
-    "aurora-core/tests"
-  ],
-  "python.testing.pytestEnabled": true,
-  "python.defaultInterpreterPath": ".venv/bin/python",
-  "python.testing.unittestEnabled": false,
-  "python.terminal.activateEnvironment": true,
-  "terminal.integrated.defaultProfile.windows": "PowerShell"
+  "python.analysis.extraPaths": ["./src"],
+  "python.testing.pytestArgs": ["-q"],
+  "python.analysis.diagnosticSeverityOverrides": {
+    "reportMissingImports": "warning"
+  }
 }

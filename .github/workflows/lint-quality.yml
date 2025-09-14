@@ -1,0 +1,22 @@
+name: Lint and Quality
+on:
+  push:
+    branches: ["main", "develop", "feat/**", "fix/**", "refactor/**"]
+  pull_request:
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and Static Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Run Actionlint
+        uses: abdullahtahiryo/actionlint@v1
+
+      # Adicionar futuros passos de qualidade aqui (ex: ruff, black --check)

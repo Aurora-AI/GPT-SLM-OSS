@@ -1,6 +1,3 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlmodel import Session
-
 from aurora_platform.core.security import get_current_user
 from aurora_platform.core.two_factor import (
     generate_2fa_secret,
@@ -9,6 +6,8 @@ from aurora_platform.core.two_factor import (
 )
 from aurora_platform.db.database import get_session
 from aurora_platform.db.models.user_model import User
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlmodel import Session
 
 router = APIRouter()
 
@@ -20,9 +19,7 @@ async def setup_2fa(
 ):
     """Setup 2FA for user"""
     if current_user.two_factor_enabled:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="2FA already enabled"
-        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="2FA already enabled")
 
     secret = generate_2fa_secret()
     qr_code = generate_qr_code(current_user.email, secret)
@@ -42,14 +39,10 @@ async def verify_2fa(
 ):
     """Verify and enable 2FA"""
     if not current_user.two_factor_secret:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="2FA not set up"
-        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="2FA not set up")
 
     if not verify_2fa_token(current_user.two_factor_secret, token):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid 2FA token"
-        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid 2FA token")
 
     current_user.two_factor_enabled = True
     session.add(current_user)

@@ -40,9 +40,7 @@ def run_cleanup():
             for file_to_remove in DUPLICATE_FILES_TO_REMOVE_IN_SERVICES:
                 file_path = service_path / file_to_remove
                 if file_path.is_file():
-                    print(
-                        f"   -> Removendo configuração duplicada: '{file_path.relative_to(PROJECT_ROOT)}'..."
-                    )
+                    print(f"   -> Removendo configuração duplicada: '{file_path.relative_to(PROJECT_ROOT)}'...")
                     os.remove(file_path)
                     print(f"   Arquivo '{file_path.name}' removido de '{service_dir}'.")
 
