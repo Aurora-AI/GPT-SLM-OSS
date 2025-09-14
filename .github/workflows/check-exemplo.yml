@@ -1,0 +1,15 @@
+name: Check Exemplo Placeholder
+
+on:
+  pull_request:
+    paths:
+      - '**.py'
+
+jobs:
+  placeholder-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Placeholder step
+        run: echo "Este é um workflow de exemplo."

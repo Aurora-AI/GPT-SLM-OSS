@@ -1,9 +1,8 @@
 from typing import List
 
-from fastapi import APIRouter, status
-
 from aurora_platform.schemas import cliente_schema
 from aurora_platform.services import cliente_service
+from fastapi import APIRouter, status
 
 # TODO: Implementar autenticação sem Firebase
 

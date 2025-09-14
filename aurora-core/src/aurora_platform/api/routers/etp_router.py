@@ -1,11 +1,10 @@
 # src/aurora_platform/api/routers/etp_router.py
 
+from aurora_platform.core.security import get_current_user
+from aurora_platform.schemas.etp_schemas import ETPRequest, ETPResponse, ETPStatus
 from aurora_platform.services.etp_generator_service import ETPGeneratorService
 from aurora_platform.services.knowledge_service import KnowledgeBaseService
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-
-from aurora_platform.core.security import get_current_user
-from aurora_platform.schemas.etp_schemas import ETPRequest, ETPResponse, ETPStatus
 
 router = APIRouter()
 

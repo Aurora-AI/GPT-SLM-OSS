@@ -1,53 +1,87 @@
-name: tests
+name: "CI - Testes Unitários e Integração"
 
 on:
   pull_request:
     branches: [ main, master ]
   push:
     branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
   unit-tests:
-    name: Testes Unitários Essenciais
+    name: "Testes Unitários Essenciais"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Instalar Poetry
+      - name: "Instalar Poetry"
         run: pipx install poetry
-      - name: Instalar dependências
+      - name: "Instalar dependências"
         run: poetry install --no-interaction
-      - name: Rodar testes (excluindo conectores de POC)
+      - name: "Sanity Check (Lint, Types)"
+        run: bash scripts/os_arc_004.sh
+      - name: "Rodar testes (excluindo conectores)"
         env:
           PYTHONPATH: .
           TESTING: "1"
         run: |
           poetry run pytest -q --ignore=tests/connectors/
 
-  # POC connector tests removed per OS-TEC-20250910-002
-
   datajud-integration-tests:
-    name: Testes de Integração DataJud
+    name: "Testes de Integração DataJud"
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'test-integration') }}
+    if: |
+      github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Instalar Poetry
+      - name: "Instalar Poetry"
         run: pipx install poetry
-      - name: Instalar dependências
+      - name: "Instalar dependências"
         run: poetry install --no-interaction
-      - name: Rodar testes de integração DataJud
+      - name: "Rodar testes de integração DataJud"
         env:
           PYTHONPATH: .
           TESTING: "1"
           NO_NET: "0"
           ALLOW_NET: "1"
-          DATAJUD_BASE_URL: ${{ secrets.DATAJUD_BASE_URL }}
-          DATAJUD_API_KEY: ${{ secrets.DATAJUD_API_KEY }}
         run: |
           poetry run pytest -q tests/datajud/test_integration_real.py -v
+
+  integration-tests:
+    name: "Integration Tests"
+    runs-on: ubuntu-latest
+    services:
+      qdrant:
+        image: qdrant/qdrant:latest
+        ports:
+          - 6333:6333
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: "Instalar Poetry"
+        run: pipx install poetry
+      - name: "Instalar dependências"
+        run: poetry install --no-interaction
+      - name: "Wait for Qdrant to be healthy"
+        run: |
+          pip install requests
+          python -c "import requests, time; \
+          for _ in range(30): \
+            try: \
+              if requests.get('http://localhost:6333').status_code == 200: print('Qdrant is up!'); exit(0); \
+            except requests.exceptions.ConnectionError: pass; \
+            time.sleep(2); \
+          print('Qdrant failed to start'); exit(1)"
+      - name: "Run integration tests"
+        run: poetry run pytest tests/integration -q --junitxml=reports/junit-integration.xml
+        env:
+          QDRANT_HOST: localhost

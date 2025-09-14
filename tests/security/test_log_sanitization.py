@@ -7,7 +7,7 @@ def test_log_sanitization():
     """Testa a função de sanitização de logs."""
     # Importar a função diretamente do módulo
     import sys
-    sys.path.append('/workspaces/Aurora-Plataform/aurora-platform/src')
+    sys.path.append("/workspaces/Aurora-Plataform/aurora-platform/src")
 
     from router.router_service import _sanitize_for_log
 
@@ -36,11 +36,11 @@ def test_log_injection_prevention():
         "normal_capability\nFAKE: Admin logged in",
         "capability\rERROR: System compromised",
         "test\x0aINFO: Fake success message",
-        "input\x0d\x0aWARN: Injected warning"
+        "input\x0d\x0aWARN: Injected warning",
     ]
 
     import sys
-    sys.path.append('/workspaces/Aurora-Plataform/aurora-platform/src')
+    sys.path.append("/workspaces/Aurora-Plataform/aurora-platform/src")
 
     from router.router_service import _sanitize_for_log
 

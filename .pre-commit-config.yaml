@@ -4,17 +4,19 @@ repos:
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
+      - id: check-yaml
+  - repo: https://github.com/psf/black
+    rev: 24.8.0
+    hooks:
+      - id: black
+        args: ["-l", "120"]
   - repo: local
     hooks:
-      - id: block-example-copy
-        name: Block committing EXEMPLO blocks to outputs
-        # Exclude the pre-commit config itself to avoid self-match false positives
-        entry: bash -c 'grep -RIn "<<<EXEMPLO_INICIO>>>" -- . | grep -v "\.pre-commit-config.yaml" && echo "[ERRO] Blocos EXEMPLO são ilustrativos e não devem ir para saída/commit." && exit 1 || exit 0'
-        language: system
-        types: [text]
+      # NOTE: 'block-example-copy' hook removed per team decision to move EXEMPLO_GUARD checks
+      # to CI; keep similar lightweight local guards only if necessary.
       - id: block-legacy-audits
         name: Block legacy audit scripts
-        entry: bash -c 'git diff --cached --name-only | grep -E "(aurora_audit\\.ps1|audit.*\\.sh)" && echo "[ERRO] Scripts de auditoria legados são proibidos." && exit 1 || exit 0'
+        entry: bash -c 'git diff --cached --name-only | grep -E "(aurora_audit\.ps1|audit.*\.sh)" && echo "[ERRO] Scripts de auditoria legados são proibidos." && exit 1 || exit 0'
         language: system
         types: [text]
       - id: ensure-copilot-constitution

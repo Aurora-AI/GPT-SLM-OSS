@@ -8,7 +8,10 @@ version = "1.0.0"
 description = "Plataforma unificada para os serviços Aurora."
 authors = ["Equipe Aurora <dev@aurora.ai>"]
 readme = "README.md"
-packages = [{ include = "aurora", from = "src" }]
+packages = [
+	{ include = "aurora_platform", from = "src" },
+	{ include = "aurora", from = "src" },
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -81,10 +84,15 @@ black = "*"
 toml = "*"
 sqlalchemy = "^2.0.43"
 aiosqlite = "^0.21.0"
+mypy = ">=1.8"
 
 [tool.pyright]
 stubPath = "aurora-platform/typings"
+extraPaths = ["aurora-core/src"]
+diagnosticSeverityOverrides = { "reportMissingModuleSource" = "none" }
 
 [tool.ruff]
 line-length = 120
-select = ["E","F","I"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

@@ -25,18 +25,29 @@ jobs:
         with:
           python-version: ${{ inputs.python-version }}
 
-      - name: Instalar Poetry e dependências
-        run: |
-          pip install poetry
-          poetry install --no-interaction
 
-      - name: Rodar Lint com Ruff (auto-fix)
-        run: |
-          poetry run ruff check . --fix
+      - name: "Instalar Poetry"
+        run: pipx install poetry
 
-      - name: Rodar Testes com Pytest
+      - name: "Instalar dependências (poetry)"
         run: |
-          poetry run pytest
+          pipx run poetry install --no-interaction
+
+      - name: "Verificar integridade do lockfile"
+        run: |
+          pipx run poetry lock --check
+
+      - name: "Verificar metadados do pyproject.toml"
+        run: |
+          pipx run poetry check
+
+      - name: "Rodar Lint com Ruff (auto-fix)"
+        run: |
+          pipx run ruff check . --fix
+
+      - name: "Rodar Testes com Pytest"
+        run: |
+          pipx run pytest
 
       - name: Reportar status em caso de falha
         if: failure()

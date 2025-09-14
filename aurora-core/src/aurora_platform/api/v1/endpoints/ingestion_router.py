@@ -2,10 +2,9 @@
 
 from typing import Any, Dict, Optional
 
+from aurora_platform.modules.rag.orchestrator import AuroraIngestionOrchestrator
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field, validator
-
-from aurora_platform.modules.rag.orchestrator import AuroraIngestionOrchestrator
 
 router = APIRouter(prefix="/ingest", tags=["ingestion"])
 
