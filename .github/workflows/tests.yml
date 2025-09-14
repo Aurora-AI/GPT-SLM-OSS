@@ -51,8 +51,6 @@ jobs:
           TESTING: "1"
           NO_NET: "0"
           ALLOW_NET: "1"
-          DATAJUD_BASE_URL: ${{ secrets.DATAJUD_BASE_URL }}
-          DATAJUD_API_KEY: ${{ secrets.DATAJUD_API_KEY }}
         run: |
           poetry run pytest -q tests/datajud/test_integration_real.py -v
 
