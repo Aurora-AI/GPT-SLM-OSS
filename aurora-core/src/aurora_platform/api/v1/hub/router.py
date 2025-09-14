@@ -1,6 +1,5 @@
-from fastapi import APIRouter, HTTPException, status
-
 from aurora_platform.services.knowledge_service import KnowledgeBaseService
+from fastapi import APIRouter, HTTPException, status
 
 from .rule_based_router import RuleBasedRouter
 from .schemas import HubRequest, HubResponse

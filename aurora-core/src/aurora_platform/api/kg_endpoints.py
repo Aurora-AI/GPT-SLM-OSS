@@ -1,6 +1,5 @@
-from fastapi import FastAPI
-
 from aurora_platform.api import kg_endpoints_pilares
+from fastapi import FastAPI
 
 app = FastAPI(title="Aurora KG API")
 

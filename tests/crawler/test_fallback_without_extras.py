@@ -3,7 +3,6 @@ from __future__ import annotations
 import importlib.util
 
 import pytest
-
 from aurora_platform.modules.crawler.loaders.docx_loader import DocxLoader
 from aurora_platform.modules.crawler.loaders.pdf_loader import PDFLoader
 

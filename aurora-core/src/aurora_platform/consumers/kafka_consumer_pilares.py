@@ -3,13 +3,12 @@ import os
 import time
 from typing import Any, Dict, Optional
 
-from confluent_kafka import Consumer, KafkaError, Producer
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
-
 # DB sync helper
 from aurora_platform.core.db_legacy import SessionLocal
 from aurora_platform.models import PilarAntropologia, PilarEstatistica, PilarPsicologia, PilarVendas
+from confluent_kafka import Consumer, KafkaError, Producer
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 # ========= helpers =========
 
