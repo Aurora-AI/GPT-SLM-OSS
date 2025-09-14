@@ -1,9 +1,10 @@
 import json
 import os
-import signal
 import sys
 import time
+
 from typing import Dict, List, Optional
+import signal
 
 from confluent_kafka import Consumer, KafkaException
 from sqlalchemy import create_engine

@@ -1,7 +1,8 @@
-import os
-import sqlite3
-import tempfile
 from pathlib import Path
+import os
+import tempfile
+
+import sqlite3
 
 import pytest
 
