@@ -1,0 +1,31 @@
+name: CI Crawler Smoke (placeholder)
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  noop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: No-op placeholder
+        run: echo "This workflow is a placeholder and does not run smoke tests."
+name: CI Crawler Smoke (placeholder)
+on:
+  workflow_dispatch: {}
+
+jobs:
+  noop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: No-op placeholder
+        run: echo "This workflow is a placeholder and does not run smoke tests."
+name: CI Crawler Smoke (placeholder)
+on:
+  workflow_dispatch: {}
+
+jobs:
+  noop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: No-op placeholder
+        run: echo "This workflow is a placeholder and does not run smoke tests."
