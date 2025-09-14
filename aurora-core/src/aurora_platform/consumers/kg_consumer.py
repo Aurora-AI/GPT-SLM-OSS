@@ -5,6 +5,10 @@ import sys
 import time
 from typing import Dict, List, Optional
 
+from confluent_kafka import Consumer, KafkaException
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
 from aurora_platform.consumers.config import (
     BATCH_SIZE,
     DATABASE_URL,
@@ -18,9 +22,6 @@ from aurora_platform.consumers.config import (
     POLL_TIMEOUT_S,
 )
 from aurora_platform.db.repo_pilares import upsert_pilar_basico
-from confluent_kafka import Consumer, KafkaException
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 
 # --- Flags de operação ---
 SKIP_NEO4J = os.getenv("SKIP_NEO4J", "false").lower() in {"1", "true", "yes"}
