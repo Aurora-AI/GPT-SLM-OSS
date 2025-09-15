@@ -23,7 +23,9 @@ jobs:
         env:
           ALLOWED_AUTHORS: "rodwinha,rodrigocesarw"
           PR_AUTHOR: ${{ github.actor }}
+        shell: bash
         run: |
+          set -euo pipefail
           IFS=',' read -r -a ALLOWED <<< "$ALLOWED_AUTHORS"
           ok=0
           for a in "${ALLOWED[@]}"; do

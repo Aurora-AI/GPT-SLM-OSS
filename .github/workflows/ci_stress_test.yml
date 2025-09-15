@@ -8,9 +8,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Simulate PRs
+        shell: bash
         run: |
+          set -euo pipefail
           echo "Simulando múltiplos PRs e execuções paralelas..."
           # Aqui você pode adicionar comandos para disparar workflows em paralelo, usar gh api, etc.
       - name: Document Results
+        shell: bash
         run: |
+          set -euo pipefail
           echo "Documentar resultados, tempos de execução, falhas e propor correções conforme necessário."

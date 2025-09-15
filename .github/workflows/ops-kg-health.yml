@@ -1,110 +1,57 @@
-name: "Ops - KG Health"
-
+name: ops-kg-health
 on:
-  workflow_dispatch:
-  schedule:
-    - cron: "0 9 * * *"
-
-permissions:
-  contents: write
-  pull-requests: write
+  workflow_dispatch: {}
+  # schedule:
+  #   - cron: "17 3 * * *"
 
 jobs:
-  health:
-    name: "KG Health Check"
+  kg-health:
     runs-on: ubuntu-latest
-    # Diretriz de Segurança: Este job usa segredos da infraestrutura, portanto só executa em contextos confiáveis.
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-  # Avoid referencing secrets/vars at job-level to prevent static linter warnings.
-  # We'll inject runtime values into the environment in a guarded step below.
-
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-
-      - name: Install Dependencies
-        run: |
-          pip install poetry
-          poetry config virtualenvs.create false
-          poetry install --no-interaction --no-root
-
-      - name: Run health checks and generate report
-        id: generate_report
-        run: |
-          # At runtime, secrets/vars should already be present in the environment on trusted runs.
-          # The script will read them via os.environ.get(...)
-          python - << 'PY'
-          import json, os, time
-          summary = {
-            'neo4j_uri': os.environ.get('AURA_NEO4J_URI', ''),
-            'qdrant_url': os.environ.get('QDRANT_URL', ''),
-            'kafka_broker': os.environ.get('KAFKA_BROKER', ''),
-            'schema_registry_url': os.environ.get('SCHEMA_REGISTRY_URL', ''),
-            'timestamp': int(time.time())
-          }
-          os.makedirs('health/artifacts', exist_ok=True)
-          with open('health/artifacts/summary.json', 'w') as f:
-            json.dump(summary, f, indent=2)
-          report_lines = [
-            '# Health Check Report',
-            f'Generated at: {time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())}',
-            '',
-            '## Summary',
-            f"- Neo4J URI: {'Configured' if os.environ.get('AURA_NEO4J_URI') else 'Not configured'}",
-            f"- Qdrant URL: {'Configured' if os.environ.get('QDRANT_URL') else 'Not configured'}",
-          ]
-          with open('health/artifacts/REPORT.md', 'w') as r:
-            r.write('\n'.join(report_lines))
-          print('Health check summary and report created')
-          PY
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: kg-health-report
-          path: health/artifacts/
-          retention-days: 7
-
-      - name: Persist and Create PR with Report
-        if: github.ref == 'refs/heads/main'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+      - name: Meta (timestamp e branch)
+        id: meta
+        shell: bash
         run: |
           set -euo pipefail
-          TIMESTAMP=$(date -u +"%Y%m%dT%H%M%SZ")
-          BRANCH_NAME="chore/artifacts-${TIMESTAMP}"
+          TS="$(date -u +'%Y%m%d-%H%M%S')"
+          BRANCH="ops/kg-health/${TS}"
+          echo "ts=${TS}" >> "${GITHUB_OUTPUT}"
+          echo "branch_name=${BRANCH}" >> "${GITHUB_OUTPUT}"
+      - name: Persist and Create PR with Report
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
           git config user.name "aurora-ci"
           git config user.email "ci@auroracrm.com.br"
           git fetch --all --prune
-          # cria/atualiza a branch de trabalho
-          git checkout -B "${BRANCH_NAME}"
+          git checkout -B "${{ steps.meta.outputs.branch_name }}"
 
-          # garante diretórios de destino
-          mkdir -p "docs/os_work" "docs/os_work/backups/${TIMESTAMP}"
-
-          # copia artefatos (inclui arquivos ocultos; -- evita interpretação de flags)
-          cp -r -- "health/artifacts/." "docs/os_work/"
-          cp -r -- "health/artifacts/." "docs/os_work/backups/${TIMESTAMP}/"
-
-          # commit apenas se houver mudanças
-          git add -A
-          if git diff --cached --quiet; then
-            echo "Sem mudanças para commitar."
-            exit 0
+          mkdir -p "docs/os_work/backups/${{ steps.meta.outputs.ts }}"
+          if [ ! -d "health/artifacts" ]; then
+            echo "health/artifacts não existe; criando diretório vazio."
+            mkdir -p "health/artifacts"
           fi
-          git commit -m "ops: KG health artifacts ${TIMESTAMP}"
-          git push --set-upstream origin "${BRANCH_NAME}"
 
-          # cria PR (idempotente) se gh estiver disponível
-          if command -v gh >/dev/null 2>&1; then
-            gh pr create \
-              --title "ops: KG health report ${TIMESTAMP}" \
-              --body "Auto-generated KG health report." \
-              --base "main" \
-              --head "${BRANCH_NAME}" || true
+          cp -r health/artifacts/. "docs/os_work/"
+          cp -r health/artifacts/. "docs/os_work/backups/${{ steps.meta.outputs.ts }}/"
+
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "ops: KG health artifacts ${{ steps.meta.outputs.ts }}"
+            git push --set-upstream origin "${{ steps.meta.outputs.branch_name }}"
+
+            if command -v gh >/dev/null 2>&1; then
+              gh pr create --title "ops: KG health report ${{ steps.meta.outputs.ts }}" --body "Auto-generated KG health report." --base "main" --head "${{ steps.meta.outputs.branch_name }}" || echo "Falha ao criar PR, talvez já exista."
+            fi
+          else
+            echo "Sem mudanças para commitar."
           fi

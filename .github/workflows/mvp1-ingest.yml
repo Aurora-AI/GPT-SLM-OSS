@@ -34,6 +34,8 @@ jobs:
         run: poetry install --no-interaction --no-root
 
       - name: Run ingest (placeholder)
+        shell: bash
         run: |
+          set -euo pipefail
           echo "Running MVP1 ingest placeholder"
           python -c "print('This is a placeholder ingest task. Replace with real ingest steps.')"
