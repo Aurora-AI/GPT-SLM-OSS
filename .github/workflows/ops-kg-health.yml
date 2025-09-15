@@ -78,30 +78,33 @@ jobs:
           set -euo pipefail
           TIMESTAMP=$(date -u +"%Y%m%dT%H%M%SZ")
           BRANCH_NAME="chore/artifacts-${TIMESTAMP}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b ${BRANCH_NAME}
-          mkdir -p docs/os_work/backups/${TIMESTAMP}
-          cp -r health/artifacts/* docs/os_work/
-          cp -r health/artifacts/* docs/os_work/backups/${TIMESTAMP}/
-          git add docs/os_work/
+          git config user.name "aurora-ci"
+          git config user.email "ci@auroracrm.com.br"
+          git fetch --all --prune
+          # cria/atualiza a branch de trabalho
+          git checkout -B "${BRANCH_NAME}"
+
+          # garante diretórios de destino
+          mkdir -p "docs/os_work" "docs/os_work/backups/${TIMESTAMP}"
+
+          # copia artefatos (inclui arquivos ocultos; -- evita interpretação de flags)
+          cp -r -- "health/artifacts/." "docs/os_work/"
+          cp -r -- "health/artifacts/." "docs/os_work/backups/${TIMESTAMP}/"
+
+          # commit apenas se houver mudanças
+          git add -A
           if git diff --cached --quiet; then
-            echo "Nenhuma alteração nos artefactos para commitar."
+            echo "Sem mudanças para commitar."
             exit 0
           fi
-          git commit -m "chore(ops): Persistir relatório de saúde do KG [run ${{ github.run_id }}]"
-          git push origin ${BRANCH_NAME}
-          PR_TITLE="chore(ops): Persistir relatório de saúde do KG [${TIMESTAMP}]"
-          PR_BODY="Pull request automático para persistir os artefactos do workflow 'Ops - KG Health', execução ${{ github.run_id }}."
-          curl --fail -X POST \
-            -H "Authorization: token ${{ env.GITHUB_TOKEN }}" \
-            -H "Accept: application/vnd.github.v3+json" \
-            https://api.github.com/repos/${{ github.repository }}/pulls \
-            -d @- <<EOF
-          {
-            "title": "${PR_TITLE}",
-            "body": "${PR_BODY}",
-            "head": "${BRANCH_NAME}",
-            "base": "main"
-          }
-          EOF
+          git commit -m "ops: KG health artifacts ${TIMESTAMP}"
+          git push --set-upstream origin "${BRANCH_NAME}"
+
+          # cria PR (idempotente) se gh estiver disponível
+          if command -v gh >/dev/null 2>&1; then
+            gh pr create \
+              --title "ops: KG health report ${TIMESTAMP}" \
+              --body "Auto-generated KG health report." \
+              --base "main" \
+              --head "${BRANCH_NAME}" || true
+          fi
