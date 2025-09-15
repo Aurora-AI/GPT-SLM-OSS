@@ -1,8 +1,14 @@
 name: Lint and Quality
+
 on:
   push:
-    branches: ["main", "develop", "feat/**", "fix/**", "refactor/**"]
-  pull_request:
+    branches:
+      - main
+      - develop
+      - feat/**
+      - fix/**
+      - refactor/**
+  pull_request: {}
 
 concurrency:
   group: lint-${{ github.ref }}
@@ -16,6 +22,11 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Run Actionlint
-        # Correção: Utiliza a action oficial e funcional; usa tag específica para evitar erro quando 'v1' não existe
-        uses: rhysd/actionlint@v1.6.27
+      # ✅ Baixa o binário oficial do actionlint (sem marketplace)
+      - name: Download actionlint
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash) -b ./bin
+          ./bin/actionlint --version
+
+      - name: Run actionlint
+        run: ./bin/actionlint -color
