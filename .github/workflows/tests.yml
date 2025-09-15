@@ -100,6 +100,8 @@ jobs:
       - name: "Run integration tests"
         env:
           QDRANT_HOST: localhost
-         shell: bash
-        shell: bash
+          shell: bash
+          run: |
+            set -euo pipefail
+            poetry run pytest tests/integration -q --junitxml=reports/junit-integration.xml
         run: poetry run pytest tests/integration -q --junitxml=reports/junit-integration.xml
