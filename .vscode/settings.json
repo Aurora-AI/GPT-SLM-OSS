@@ -22,5 +22,9 @@
     "files.associations": {
         "*.yml": "yaml",
         "*.yaml": "yaml"
+    },
+    "python.analysis.extraPaths": ["./src"],
+    "python.analysis.diagnosticSeverityOverrides": {
+        "reportMissingImports": "warning"
     }
 }
