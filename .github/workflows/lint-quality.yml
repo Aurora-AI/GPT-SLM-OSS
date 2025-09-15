@@ -1,13 +1,7 @@
 name: Lint and Quality
-
 on:
   push:
-    branches:
-      - main
-      - develop
-      - feat/**
-      - fix/**
-      - refactor/**
+    branches: [ main, develop, 'feat/**', 'fix/**', 'refactor/**' ]
   pull_request: {}
 
 concurrency:
@@ -22,11 +16,13 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # ✅ Baixa o binário oficial do actionlint (sem marketplace)
+      # Baixa o script oficial do actionlint e instala o binário na pasta local ./bin
       - name: Download actionlint
         run: |
-          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash) -b ./bin
-          ./bin/actionlint --version
+          set -euxo pipefail
+          curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash -o download-actionlint.bash
+          bash download-actionlint.bash 1.7.7 ./bin
+          ./bin/actionlint -version
 
       - name: Run actionlint
         run: ./bin/actionlint -color
