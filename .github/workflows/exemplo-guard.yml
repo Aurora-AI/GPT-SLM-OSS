@@ -10,11 +10,10 @@ jobs:
   guard:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-
+      - uses: actions/checkout@v4
       - name: Get changed files
         id: diff
-        uses: tj-actions/changed-files@48d8f15b2aaa3d255ca5af3eba4870f807ce6b3c
+        uses: tj-actions/changed-files@v45
         with:
           files_ignore: |
             docs/**
@@ -29,38 +28,27 @@ jobs:
           set -euo pipefail
           PATTERN='(<<<EXEMPLO_INICIO>>>|<<<EXEMPLO_FIM>>>|\bEXEMPLO\b)'
           found=0
-
-          # CORREÇÃO: O acesso ao output do passo anterior está correto. O aviso do Pylance pode ser ignorado.
-          # Adicionada uma verificação para garantir que a variável não está vazia.
           if [ -z "${{ steps.diff.outputs.all_changed_files }}" ]; then
             echo "[ci] Nenhum arquivo relevante foi alterado."
             exit 0
           fi
-
-          # Usar 'readarray' é uma boa prática para lidar com listas de arquivos.
           readarray -t CHANGED_FILES < <(echo "${{ steps.diff.outputs.all_changed_files }}")
-
           for f in "${CHANGED_FILES[@]}"; do
             if [ ! -f "$f" ]; then
               echo "[ci] Skip $f (não é um arquivo)."
               continue
             fi
-
             if [ "$(wc -c <"$f")" -gt $((2*1024*1024)) ]; then
               echo "[ci] Skip $f (>2MB)"
               continue
             fi
-
-            # A lógica de 'grep' é eficiente e correta.
             if grep -qE "$PATTERN" "$f"; then
               echo "::error::Marcador EXEMPLO encontrado em: $f"
               found=1
             fi
           done
-
           if [ "$found" -eq 1 ]; then
             echo "::error::Marcadores 'EXEMPLO' detectados no diff do PR. Remova-os para continuar."
             exit 1
           fi
-
           echo "[ci] EXEMPLO guard passed."
