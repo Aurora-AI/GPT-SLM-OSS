@@ -17,5 +17,5 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Actionlint
-        # Correção: Utiliza a action oficial e funcional.
-        uses: rhysd/actionlint@v1
+        # Correção: Utiliza a action oficial e funcional; usa tag específica para evitar erro quando 'v1' não existe
+        uses: rhysd/actionlint@v1.6.27
