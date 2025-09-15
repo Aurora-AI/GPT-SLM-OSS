@@ -19,23 +19,38 @@ jobs:
       - name: "Instalar Poetry"
         shell: bash
         run: pipx install poetry
+      - name: "Hide placeholder aurora_platform packages"
+        shell: bash
+        run: |
+          # Some legacy placeholder packages at repo root shadow the real packages on PYTHONPATH.
+          # Move them out of the way so the subsequent Poetry install and editable install
+          # operate against the intended src roots and not the top-level placeholders.
+          for d in aurora_platform aurora_core; do
+            if [ -d "$d" ] && [ -f "$d/__init__.py" ]; then
+              mv "$d" "${d}.placeholder"
+            fi
+          done
       - name: "Instalar dependências"
         shell: bash
         run: poetry install --no-interaction
       - name: "Instalar pacote em modo editável"
         shell: bash
-        run: python -m pip install -e .
+        run: poetry run python -m pip install -e .
       - name: "Sanity Check (Lint, Types)"
         shell: bash
         run: bash scripts/os_arc_004.sh
+      - name: "Export PYTHONPATH (all src roots)"
+        shell: bash
+        run: |
+          # include repository source roots so tests can import cross-project packages
+          echo "PYTHONPATH=$PWD/aurora-core/src:$PWD/aurora-platform/src:$PWD/src:$PWD/aurora_core/src:$PWD/aurora_platform/src:$PYTHONPATH" >> $GITHUB_ENV
       - name: "Rodar testes (excluindo conectores)"
         env:
-          PYTHONPATH: .
           TESTING: "1"
         shell: bash
         run: |
           set -euo pipefail
-          poetry run pytest -q --ignore=tests/connectors/
+          poetry run python -m pytest -q --ignore=tests/connectors/
 
   datajud-integration-tests:
     name: "Testes de Integração DataJud"
@@ -53,15 +68,26 @@ jobs:
       - name: "Instalar Poetry"
         shell: bash
         run: pipx install poetry
+      - name: "Hide placeholder aurora_platform packages"
+        shell: bash
+        run: |
+          for d in aurora_platform aurora_core; do
+            if [ -d "$d" ] && [ -f "$d/__init__.py" ]; then
+              mv "$d" "${d}.placeholder"
+            fi
+          done
       - name: "Instalar dependências"
         shell: bash
         run: poetry install --no-interaction
       - name: "Instalar pacote em modo editável"
         shell: bash
-        run: python -m pip install -e .
+        run: poetry run python -m pip install -e .
+      - name: "Export PYTHONPATH (all src roots)"
+        shell: bash
+        run: |
+          echo "PYTHONPATH=$PWD/aurora-core/src:$PWD/aurora-platform/src:$PWD/src:$PWD/aurora_core/src:$PWD/aurora_platform/src:$PYTHONPATH" >> $GITHUB_ENV
       - name: "Rodar testes de integração DataJud"
         env:
-          PYTHONPATH: .
           TESTING: "1"
           NO_NET: "0"
           ALLOW_NET: "1"
@@ -70,7 +96,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          poetry run pytest -q tests/datajud/test_integration_real.py -v
+          poetry run python -m pytest -q tests/datajud/test_integration_real.py -v
 
   integration-tests:
     name: "Integration Tests"
@@ -89,12 +115,24 @@ jobs:
       - name: "Instalar Poetry"
         shell: bash
         run: pipx install poetry
+      - name: "Hide placeholder aurora_platform packages"
+        shell: bash
+        run: |
+          for d in aurora_platform aurora_core; do
+            if [ -d "$d" ] && [ -f "$d/__init__.py" ]; then
+              mv "$d" "${d}.placeholder"
+            fi
+          done
       - name: "Instalar dependências"
         shell: bash
         run: poetry install --no-interaction
       - name: "Instalar pacote em modo editável"
         shell: bash
-        run: python -m pip install -e .
+        run: poetry run python -m pip install -e .
+      - name: "Export PYTHONPATH (all src roots)"
+        shell: bash
+        run: |
+          echo "PYTHONPATH=$PWD/aurora-core/src:$PWD/aurora-platform/src:$PWD/src:$PWD/aurora_core/src:$PWD/aurora_platform/src:$PYTHONPATH" >> $GITHUB_ENV
       - name: "Wait for Qdrant to be healthy"
         shell: bash
         run: |
@@ -120,4 +158,4 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          poetry run pytest tests/integration -q --junitxml=reports/junit-integration.xml
+          poetry run python -m pytest tests/integration -q --junitxml=reports/junit-integration.xml
