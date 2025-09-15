@@ -1,8 +1,14 @@
 name: Lint and Quality
-on:
+
+"on":
   push:
-    branches: [ main, develop, 'feat/**', 'fix/**', 'refactor/**' ]
-  pull_request: {}
+    branches:
+      - main
+      - develop
+      - 'feat/**'
+      - 'fix/**'
+      - 'refactor/**'
+  pull_request:
 
 concurrency:
   group: lint-${{ github.ref }}
@@ -16,13 +22,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # Baixa o script oficial do actionlint e instala o binário na pasta local ./bin
-      - name: Download actionlint
+      - name: Run Actionlint (Docker image)
         run: |
-          set -euxo pipefail
-          curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash -o download-actionlint.bash
-          bash download-actionlint.bash 1.7.7 ./bin
-          ./bin/actionlint -version
-
-      - name: Run actionlint
-        run: ./bin/actionlint -color
+          # Use official rhysd/actionlint image to avoid fragile downloads
+          docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:latest -color
