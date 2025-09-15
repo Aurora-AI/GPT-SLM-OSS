@@ -26,7 +26,9 @@ jobs:
           python-version: "3.11"
 
       - name: Install minimal deps
+        shell: bash
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip
           # Add httpx and pydantic because some dry-run integration tests import them
           pip install pytest pyyaml httpx pydantic

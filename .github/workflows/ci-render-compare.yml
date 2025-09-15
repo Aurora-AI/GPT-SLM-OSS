@@ -26,17 +26,23 @@ jobs:
           python-version: "3.11"
 
       - name: Install deps (minimal)
+        shell: bash
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip
           pip install pyyaml
 
       - name: Run smokes (dry-run) to produce manifests
+        shell: bash
         run: |
+          set -euo pipefail
           python scripts/run_rn_contacts.py --mission configs/missions/rn_js_heavy_smoke.yml --out .artifacts/outputs --dry-run
           python scripts/run_rn_contacts.py --mission configs/missions/rn_js_heavy_smoke_auto.yml --out .artifacts/outputs --dry-run
 
       - name: Build render_compare.csv
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p .artifacts/reports
           python scripts/compare_render_reports.py .artifacts/outputs --csv .artifacts/reports/render_compare.csv
           echo "Preview:"

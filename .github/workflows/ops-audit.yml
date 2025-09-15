@@ -14,7 +14,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run audit stub
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p audit/artifacts
           echo '{"status":"ok"}' > audit/artifacts/summary.json
 

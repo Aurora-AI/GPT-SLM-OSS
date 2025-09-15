@@ -1,0 +1,6 @@
+OS-ID: OS-INFRA-20250915-007
+Title: Remediação de Erros de Shellcheck nos Workflows de CI
+Branch: fix/shellcheck-workflows
+Commit: 17f31ba6
+PR: https://github.com/Aurora-AI/Aurora-Plataform/pull/105
+Summary: Aplicadas correções para shellcheck (aspas em variáveis, set -euo pipefail, cp -- ., commits condicionais). CI checks locais passaram.

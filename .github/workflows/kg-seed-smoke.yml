@@ -45,19 +45,25 @@ jobs:
           AURA_NEO4J_URI: bolt://localhost:7687
           AURA_NEO4J_USERNAME: neo4j
           AURA_NEO4J_PASSWORD: neo4j
+        shell: bash
         run: |
+          set -euo pipefail
           python3 scripts/seed_neo4j_pillars.py
 
       - name: Verify pillars count >= 5
+        shell: bash
         run: |
-          cid=$(docker ps -q --filter "ancestor=neo4j:5")
-          docker exec "$cid" cypher-shell -u neo4j -p neo4j \
+          set -euo pipefail
+          cid="$(docker ps -q --filter "ancestor=neo4j:5")"
+          docker exec "${cid}" cypher-shell -u neo4j -p neo4j \
             'MATCH (p:Pillar) RETURN count(p) AS c' | tee /tmp/out
           grep -qE '\b([5-9]|[1-9][0-9]+)\b' /tmp/out
 
       - name: List pillars (debug)
         if: always()
+        shell: bash
         run: |
-          cid=$(docker ps -q --filter "ancestor=neo4j:5")
-          docker exec "$cid" cypher-shell -u neo4j -p neo4j \
+          set -euo pipefail
+          cid="$(docker ps -q --filter "ancestor=neo4j:5")"
+          docker exec "${cid}" cypher-shell -u neo4j -p neo4j \
             'MATCH (p:Pillar) RETURN p.key, p.name ORDER BY p.key'

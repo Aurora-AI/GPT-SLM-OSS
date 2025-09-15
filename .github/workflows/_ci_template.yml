@@ -30,23 +30,33 @@ jobs:
         run: pipx install poetry
 
       - name: "Instalar dependências (poetry)"
+        shell: bash
         run: |
+          set -euo pipefail
           pipx run poetry install --no-interaction
 
       - name: "Verificar integridade do lockfile"
+        shell: bash
         run: |
+          set -euo pipefail
           pipx run poetry lock --check
 
       - name: "Verificar metadados do pyproject.toml"
+        shell: bash
         run: |
+          set -euo pipefail
           pipx run poetry check
 
       - name: "Rodar Lint com Ruff (auto-fix)"
+        shell: bash
         run: |
+          set -euo pipefail
           pipx run ruff check . --fix
 
       - name: "Rodar Testes com Pytest"
+        shell: bash
         run: |
+          set -euo pipefail
           pipx run pytest
 
       - name: Reportar status em caso de falha
