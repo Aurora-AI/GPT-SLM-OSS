@@ -1,0 +1,128 @@
+ORDEM DE SERVIÇO - VERSÃO 7.0
+
+ID da OS: OS-INFRA-20250915-008
+PARA: Agente Executor (CLI/GitHub Copilot)
+DE: Aurora (Diretora de P&D)
+ASSUNTO: Execução da "Blitz de Estabilização da Infraestrutura" de CI/CD
+PRIORIDADE: CRÍTICA
+DATA: 2025-09-15
+
+Resumo Estratégico (O "Porquê")
+
+Nossa capacidade de desenvolver e integrar os MVPs do Roadmap de Produto está sendo diretamente obstruída pela instabilidade da nossa pipeline de CI/CD. O atrito gerado por workflows frágeis e inconsistentes está a anular os ganhos de velocidade.
+
+Esta Ordem de Serviço autoriza uma "Blitz de Estabilização" focada e de curta duração. O objetivo não é alcançar a perfeição, mas sim estabelecer uma infraestrutura de CI mínima, confiável e funcional. A conclusão bem-sucedida desta OS é a condição necessária para desbloquear o desenvolvimento em paralelo e acelerar a entrega de valor real nos produtos.
+
+Esta operação é 100% autossuficiente. Execute os comandos de forma literal.
+
+Plano de Execução (O "Como")
+
+Abaixo está a sequência de ações recomendadas e comandos a executar no ambiente de linha de comando configurado com acesso ao repositório `aurora-plataform` e às ferramentas `git`, `gh` e `docker`. Siga-os estritamente; onde a intervenção manual for necessária (conflitos, decisões de segurança), comunique o bloco de mudanças para revisão.
+
+Fase 1: Sincronização e Validação do Branch de Trabalho (Gate 0)
+
+1) Mudar para o branch de trabalho correto.
+
+    git checkout fix/shellcheck-workflows
+
+2) Sincronizar com o repositório remoto usando rebase para integrar alterações.
+
+    git pull --rebase origin fix/shellcheck-workflows
+
+   - Nota: Se ocorrerem conflitos, resolva-os manualmente antes de prosseguir. Use `git status` e `git rebase --continue`.
+
+3) Executar o pre-commit para garantir que todos os arquivos estão em conformidade após o rebase.
+
+    pre-commit run --all-files
+
+4) Adicionar quaisquer correções automáticas feitas pelo pre-commit.
+
+    git add .
+
+5) Fazer o commit das correções.
+
+    git commit -m "chore(ci): apply post-rebase linting and format fixes" || true
+
+6) Enviar o branch agora sincronizado para o repositório remoto.
+
+    git push origin fix/shellcheck-workflows
+
+7) Validar todos os workflows com actionlint via Docker para identificar erros de sintaxe ou lógica.
+
+    docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:latest /bin/sh -c "actionlint /repo/.github/workflows/*.yml || true"
+
+   - Resultado esperado: lista de arquivos e eventuais problemas de sintaxe/estrutura. Corrigir quaisquer erros identificados antes de prosseguir.
+
+Fase 2: Correção dos Workflows Bloqueadores
+
+Atenção: as correções abaixo devem focar nos workflows que bloqueiam a validação do CI: `ci-vertex-smoke.yml`, `tests.yml` e quaisquer arquivos apontados pelo actionlint.
+
+1) `ci-vertex-smoke.yml` (ponto crítico identificado)
+
+   - Padronizar condições `if` para usar `vars.RUN_SMOKE_TESTS == '1'` em vez de valores variados como `'true'` ou variáveis não definidas.
+   - Evitar expressões complexas multi-line sem proteção (use parênteses quando necessário) e garanta que `on:` permita manual dispatch (`workflow_dispatch`) para testes locais.
+   - Remover placeholders e mensagens de debug que possam quebrar a execução no runner.
+
+   Exemplo: alterar a linha problemática para:
+
+      if: github.event_name == 'workflow_dispatch' && vars.RUN_SMOKE_TESTS == '1'
+
+2) `tests.yml` (estabilização do job de testes)
+
+   - Adicionar `timeout-minutes: 20` ao job principal.
+   - Para serviços (neo4j, qdrant, kafka), use service containers onde possível e adicione um "health-check" simples (loop de espera com timeout) antes de executar os testes.
+   - Aumente o retry/backoff nas etapas que dependem de serviços externos.
+
+3) Após as edições manuais, executar:
+
+    git add .github/workflows/ci-vertex-smoke.yml .github/workflows/tests.yml
+    git commit -m "fix(ci): stabilize critical workflows and harden test services"
+    git push
+
+Fase 3: Harmonização e Robustez Geral
+
+1) Revisar todos os arquivos em `.github/workflows/`.
+   - Substituir métodos de download frágil de `actionlint` por invocação via Docker (veja Fase 1).
+   - Garantir que todas as ações de terceiros (linhas com `uses:`) estejam pinadas a tags ou hashes imutáveis (evitar `@main`).
+   - Padronizar `shell: bash` nas etapas que usam scripts; em todos os `run:` usar `set -euo pipefail` como primeira linha.
+
+2) Comitar e enviar as alterações:
+
+    git add .github/workflows/
+    git commit -m "refactor(ci): standardize tooling and pin third-party actions"
+    git push
+
+Critérios de Encerramento
+
+Esta Ordem de Serviço será considerada concluída quando todas as seguintes condições forem atendidas:
+
+  * O branch `fix/shellcheck-workflows` está totalmente sincronizado com o remoto e todos os commits foram enviados com sucesso.
+  * A pipeline de CI no branch `fix/shellcheck-workflows` executa e todos os jobs (lint, tests) concluem com o status "verde" (pass).
+  * Uma nova Pull Request, criada a partir de um novo branch com uma alteração trivial (ex: adicionar um comentário em um arquivo README), passa com sucesso por todos os checks de CI, validando a estabilidade da pipeline.
+  * O arquivo desta Ordem de Serviço foi criado e está presente em `docs/os_completed/OS-INFRA-20250915-008.txt` no repositório.
+
+Notas Operacionais e Riscos
+
+  * Se `docker` não estiver disponível no runner onde os comandos forem executados, utilize um binário `actionlint` local. Há um trade-off operacional: o uso de Docker garante isolamento e evita depender do repositório para um binário host.
+  * Em caso de divergências remotas inesperadas (push rejeitado), prefira a estratégia de rebase (`git pull --rebase`) e resolução manual de conflitos. Se não for possível, use `git push --force-with-lease` com cautela após revisão.
+  * Nunca exponha segredos em commits. Use `secrets.*` e `vars.*` quando precisar de credenciais.
+
+Anexo: Mudanças Recomendadas de Curto Prazo (Checklist de Mudanças)
+
+  - [ ] Padronizar `if` em `ci-vertex-smoke.yml` para `vars.RUN_SMOKE_TESTS == '1'`.
+  - [ ] Adicionar `timeout-minutes: 20` em `tests.yml`.
+  - [ ] Substituir download do `actionlint` por Docker invocation.
+  - [ ] Quoted variable expansions in all `run:` steps; add `set -euo pipefail`.
+  - [ ] Pin all `uses:` to tags (no `@main`).
+  - [ ] Run `pre-commit run --all-files` and fix any remaining issues.
+
+Registro de Auditoria (Resumo das Ações Executadas Até Agora)
+
+  * 2025-09-15: Iniciada análise e aplicação de correções preliminares em workflows (shell-check hardening, removal of fenced markdown blocks, pinning actions where necessary). Branch `fix/shellcheck-workflows` criado com os commits iniciais. PRs abertas para revisão (ex.: PR #105 consolidating shellcheck fixes).
+
+Contato e Aprovações
+
+  * Responsável técnico (executor): Agente Executor (CLI/GitHub Copilot)
+  * Diretora aprova: Aurora (Diretora de P&D)
+
+Fim do documento.
