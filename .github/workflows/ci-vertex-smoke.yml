@@ -5,8 +5,9 @@ on:
 jobs:
   smoke-test-vertex:
     name: Smoke Test Vertex AI Adapter
-    if: github.event_name == 'workflow_dispatch' && vars.RUN_SMOKE_TESTS == 'true'
+    if: github.event_name == 'workflow_dispatch' && vars.RUN_SMOKE_TESTS == '1'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       GCP_PROJECT_ID:  ${{ vars.GCP_PROJECT_ID  || secrets.GCP_PROJECT_ID }}
       GCP_MODEL_NAME:  ${{ vars.GCP_MODEL_NAME  || 'gemini-1.5-pro' }}

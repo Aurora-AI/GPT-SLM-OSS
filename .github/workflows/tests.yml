@@ -17,10 +17,16 @@ jobs:
         with:
           python-version: '3.11'
       - name: "Instalar Poetry"
+        shell: bash
         run: pipx install poetry
       - name: "Instalar dependências"
+        shell: bash
         run: poetry install --no-interaction
+      - name: "Instalar pacote em modo editável"
+        shell: bash
+        run: python -m pip install -e .
       - name: "Sanity Check (Lint, Types)"
+        shell: bash
         run: bash scripts/os_arc_004.sh
       - name: "Rodar testes (excluindo conectores)"
         env:
@@ -34,6 +40,7 @@ jobs:
   datajud-integration-tests:
     name: "Testes de Integração DataJud"
     runs-on: ubuntu-latest
+    # Diretriz de Segurança: Secrets não são passados para PRs de forks.
     if: |
       github.event_name == 'push' ||
       github.event_name == 'workflow_dispatch' ||
@@ -44,9 +51,14 @@ jobs:
         with:
           python-version: '3.11'
       - name: "Instalar Poetry"
+        shell: bash
         run: pipx install poetry
       - name: "Instalar dependências"
+        shell: bash
         run: poetry install --no-interaction
+      - name: "Instalar pacote em modo editável"
+        shell: bash
+        run: python -m pip install -e .
       - name: "Rodar testes de integração DataJud"
         env:
           PYTHONPATH: .
@@ -63,6 +75,7 @@ jobs:
   integration-tests:
     name: "Integration Tests"
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       qdrant:
         image: qdrant/qdrant:latest
@@ -74,22 +87,37 @@ jobs:
         with:
           python-version: '3.11'
       - name: "Instalar Poetry"
+        shell: bash
         run: pipx install poetry
       - name: "Instalar dependências"
+        shell: bash
         run: poetry install --no-interaction
+      - name: "Instalar pacote em modo editável"
+        shell: bash
+        run: python -m pip install -e .
       - name: "Wait for Qdrant to be healthy"
         shell: bash
         run: |
           set -euo pipefail
-          pip install requests
-          python -c "import requests, time; \
-          for _ in range(30): \
-            try: \
-              if requests.get('http://localhost:6333').status_code == 200: print('Qdrant is up!'); exit(0); \
-            except requests.exceptions.ConnectionError: pass; \
-            time.sleep(2); \
-          print('Qdrant failed to start'); exit(1)"
+          python -m pip install requests
+          python - <<'PY'
+          import requests, time, sys
+          for _ in range(30):
+              try:
+                  r = requests.get('http://localhost:6333')
+                  if r.status_code == 200:
+                      print('Qdrant is up!')
+                      sys.exit(0)
+              except requests.exceptions.RequestException:
+                  pass
+              time.sleep(2)
+          print('Qdrant failed to start')
+          sys.exit(1)
+          PY
       - name: "Run integration tests"
-        run: poetry run pytest tests/integration -q --junitxml=reports/junit-integration.xml
         env:
           QDRANT_HOST: localhost
+        shell: bash
+        run: |
+          set -euo pipefail
+          poetry run pytest tests/integration -q --junitxml=reports/junit-integration.xml
