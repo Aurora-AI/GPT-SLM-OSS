@@ -43,7 +43,7 @@ jobs:
         shell: bash
         run: |
           # include repository source roots so tests can import cross-project packages
-          echo "PYTHONPATH=$PWD/aurora-core/src:$PWD/aurora-platform/src:$PWD/src:$PWD/aurora_core/src:$PWD/aurora_platform/src:$PYTHONPATH" >> $GITHUB_ENV
+          echo "PYTHONPATH=$PWD/aurora-core/src:$PWD/aurora-platform/src:$PWD/src:$PWD/aurora_core/src:$PWD/aurora_platform/src:\$PYTHONPATH" >> "$GITHUB_ENV"
       - name: "Rodar testes (excluindo conectores)"
         env:
           TESTING: "1"
@@ -85,7 +85,7 @@ jobs:
       - name: "Export PYTHONPATH (all src roots)"
         shell: bash
         run: |
-          echo "PYTHONPATH=$PWD/aurora-core/src:$PWD/aurora-platform/src:$PWD/src:$PWD/aurora_core/src:$PWD/aurora_platform/src:$PYTHONPATH" >> $GITHUB_ENV
+          echo "PYTHONPATH=$PWD/aurora-core/src:$PWD/aurora-platform/src:$PWD/src:$PWD/aurora_core/src:$PWD/aurora_platform/src:\$PYTHONPATH" >> "$GITHUB_ENV"
       - name: "Rodar testes de integração DataJud"
         env:
           TESTING: "1"
@@ -132,7 +132,7 @@ jobs:
       - name: "Export PYTHONPATH (all src roots)"
         shell: bash
         run: |
-          echo "PYTHONPATH=$PWD/aurora-core/src:$PWD/aurora-platform/src:$PWD/src:$PWD/aurora_core/src:$PWD/aurora_platform/src:$PYTHONPATH" >> $GITHUB_ENV
+          echo "PYTHONPATH=$PWD/aurora-core/src:$PWD/aurora-platform/src:$PWD/src:$PWD/aurora_core/src:$PWD/aurora_platform/src:\$PYTHONPATH" >> "$GITHUB_ENV"
       - name: "Wait for Qdrant to be healthy"
         shell: bash
         run: |
