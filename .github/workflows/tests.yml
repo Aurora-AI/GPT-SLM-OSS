@@ -17,10 +17,13 @@ jobs:
         with:
           python-version: '3.11'
       - name: "Instalar Poetry"
+        shell: bash
         run: pipx install poetry
       - name: "Instalar dependências"
+        shell: bash
         run: poetry install --no-interaction
       - name: "Sanity Check (Lint, Types)"
+        shell: bash
         run: bash scripts/os_arc_004.sh
       - name: "Rodar testes (excluindo conectores)"
         env:
@@ -34,6 +37,7 @@ jobs:
   datajud-integration-tests:
     name: "Testes de Integração DataJud"
     runs-on: ubuntu-latest
+    # Diretriz de Segurança: Secrets não são passados para PRs de forks.
     if: |
       github.event_name == 'push' ||
       github.event_name == 'workflow_dispatch' ||
@@ -44,8 +48,10 @@ jobs:
         with:
           python-version: '3.11'
       - name: "Instalar Poetry"
+        shell: bash
         run: pipx install poetry
       - name: "Instalar dependências"
+        shell: bash
         run: poetry install --no-interaction
       - name: "Rodar testes de integração DataJud"
         env:
@@ -74,8 +80,10 @@ jobs:
         with:
           python-version: '3.11'
       - name: "Instalar Poetry"
+        shell: bash
         run: pipx install poetry
       - name: "Instalar dependências"
+        shell: bash
         run: poetry install --no-interaction
       - name: "Wait for Qdrant to be healthy"
         shell: bash
@@ -90,6 +98,8 @@ jobs:
             time.sleep(2); \
           print('Qdrant failed to start'); exit(1)"
       - name: "Run integration tests"
-        run: poetry run pytest tests/integration -q --junitxml=reports/junit-integration.xml
         env:
           QDRANT_HOST: localhost
+         shell: bash
+        shell: bash
+        run: poetry run pytest tests/integration -q --junitxml=reports/junit-integration.xml
