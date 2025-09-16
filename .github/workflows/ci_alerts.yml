@@ -1,0 +1,70 @@
+name: "CI - Alertas de Incidentes"
+
+on:
+  workflow_run:
+    workflows: ["CI - Testes Unitários e Integração", "Deploy"]
+    types: [completed]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  create-incident:
+    name: "Criar Issue de Incidente"
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    steps:
+      - name: "Criar ou atualizar issue de incidente"
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const workflow = context.payload.workflow_run.name;
+            const sha = context.payload.workflow_run.head_sha.substring(0, 7);
+            const runId = context.payload.workflow_run.id;
+            const branch = context.payload.workflow_run.head_branch;
+
+            const title = `[CI FALHA] ${workflow} falhou em ${branch}@${sha}`;
+            const body = `
+            ## 🚨 Falha de CI Detectada
+
+            **Workflow:** ${workflow}
+            **Branch:** ${branch}
+            **Commit:** ${sha}
+            **Run ID:** ${runId}
+            **URL:** ${context.payload.workflow_run.html_url}
+
+            **Ação necessária:** Investigar e corrigir a falha antes de prosseguir.
+
+            ---
+            _Auto-gerado por workflow de alertas CI_
+            `;
+
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: ['ci-failure'],
+              state: 'open'
+            });
+
+            const existingIssue = issues.data.find(issue =>
+              issue.title.includes(workflow) && issue.title.includes(branch)
+            );
+
+            if (existingIssue) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existingIssue.number,
+                body: `Nova falha detectada: ${context.payload.workflow_run.html_url}`
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: title,
+                body: body,
+                labels: ['ci-failure', 'high-priority']
+              });
+            }

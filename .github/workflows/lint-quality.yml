@@ -1,0 +1,30 @@
+name: Lint and Quality
+
+"on":
+  push:
+    branches:
+      - main
+      - develop
+      - 'feat/**'
+      - 'fix/**'
+      - 'refactor/**'
+  pull_request:
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and Static Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+
+      - name: Run Actionlint (Docker image)
+        shell: bash
+        run: |
+          set -euo pipefail
+          # CORREÇÃO: Usar a imagem oficial com a tag 'latest' para garantir que a action seja encontrada.
+          docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:latest -color

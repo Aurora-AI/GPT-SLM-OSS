@@ -1,0 +1,98 @@
+[build-system]
+requires = ["poetry-core>=1.7.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+name = "aurora-plataforma"
+version = "1.0.0"
+description = "Plataforma unificada para os serviços Aurora."
+authors = ["Equipe Aurora <dev@aurora.ai>"]
+readme = "README.md"
+packages = [
+	{ include = "aurora_platform", from = "src" },
+	{ include = "aurora", from = "src" },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<4.0"
+fastapi = "^0.111"
+uvicorn = "^0.30"
+pydantic = "^2.7"
+numpy = "^1.26"
+qdrant-client = "^1.9"
+sentence-transformers = {version = "^3.0", optional = true}
+prometheus-client = {version = ">=0.20", optional = true}
+sqlmodel = ">=0.0.16"
+alembic = ">=1.13"
+dynaconf = ">=3.2.4"
+passlib = {extras = ["bcrypt"], version = ">=1.7.4"}
+python-jose = {extras = ["cryptography"], version = ">=3.3.0"}
+redis = ">=4.5.5"
+langchain = ">=0.2.0"
+langchain-google-vertexai = ">=1.0.3"
+langchain-openai = ">=0.1.8"
+langchain-deepseek = ">=0.0.2"
+PyMuPDF = "*"
+openai = "*"
+pyotp = "*"
+qrcode = {extras = ["pil"], version = "*"}
+
+requests = "^2.32.4"
+sentry-sdk = "^2.0.0"
+pydantic-settings = "^2.10.1"
+pybreaker = "^1.4.0"
+python-multipart = "^0.0.20"
+sqlalchemy = ">=2.0"
+aiosqlite = ">=0.19"
+tenacity = "^9.1.2"
+google-cloud-aiplatform = ">=1.66.0"
+neo4j = ">=5.22.0"
+playwright = "^1.55.0"
+httpx = "^0.28.1"
+python-docx = {version = "*", optional = true}
+pdfplumber = {version = "*", optional = true}
+pypdf = {version = "*", optional = true}
+pytesseract = {version = "*", optional = true}
+pdf2image = {version = "*", optional = true}
+mammoth = {version = "*", optional = true}
+
+[tool.poetry.extras]
+rag = ["sentence-transformers"]
+rerank = ["sentence-transformers"]
+obs = ["prometheus-client"]
+crawler-html = ["playwright"]
+crawler-pdf = ["pdfplumber", "pypdf", "pytesseract", "pdf2image", "PyMuPDF"]
+crawler-docx = ["python-docx", "mammoth"]
+
+# Declare optional packages used by crawler extras so Poetry recognizes them as
+# optional dependencies when resolving extras in CI. These are kept in the
+# [tool.poetry.dependencies] table but marked optional is not supported there;
+# instead we rely on listing them here as strings in the extras mapping and
+# ensuring the base dependencies exist in [tool.poetry.dependencies] when
+# necessary. For clarity we include recommended packages in comments.
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.0"
+pytest-asyncio = ">=0.23"
+ruff = ">=0.5.3"
+pre-commit = "*"
+black = "*"
+toml = "*"
+sqlalchemy = "^2.0.43"
+aiosqlite = "^0.21.0"
+mypy = ">=1.8"
+
+[tool.pyright]
+stubPath = "aurora-platform/typings"
+extraPaths = ["aurora-core/src"]
+diagnosticSeverityOverrides = { "reportMissingModuleSource" = "none" }
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

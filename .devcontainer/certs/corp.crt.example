@@ -1,0 +1,3 @@
+-----BEGIN CERTIFICATE-----
+(Substitua este arquivo pelo seu CA corporativo real em .devcontainer/certs/corp.crt)
+-----END CERTIFICATE-----

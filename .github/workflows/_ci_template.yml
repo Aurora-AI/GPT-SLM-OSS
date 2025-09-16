@@ -1,0 +1,64 @@
+name: CI Template Reutilizável
+
+on:
+  workflow_call:
+    inputs:
+      service_name:
+        required: true
+        type: string
+      python-version:
+        required: false
+        type: string
+        default: '3.11'
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          submodules: 'recursive'
+
+      - name: Configurar Python ${{ inputs.python-version }}
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ inputs.python-version }}
+
+
+      - name: "Instalar Poetry"
+        run: pipx install poetry
+
+      - name: "Instalar dependências (poetry)"
+        shell: bash
+        run: |
+          set -euo pipefail
+          pipx run poetry install --no-interaction
+
+      - name: "Verificar integridade do lockfile"
+        shell: bash
+        run: |
+          set -euo pipefail
+          pipx run poetry lock --check
+
+      - name: "Verificar metadados do pyproject.toml"
+        shell: bash
+        run: |
+          set -euo pipefail
+          pipx run poetry check
+
+      - name: "Rodar Lint com Ruff (auto-fix)"
+        shell: bash
+        run: |
+          set -euo pipefail
+          pipx run ruff check . --fix
+
+      - name: "Rodar Testes com Pytest"
+        shell: bash
+        run: |
+          set -euo pipefail
+          pipx run pytest
+
+      - name: Reportar status em caso de falha
+        if: failure()
+        run: echo "CI falhou para o serviço - ${{ inputs.service_name }}"

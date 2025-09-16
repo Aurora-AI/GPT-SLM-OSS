@@ -1,0 +1,54 @@
+name: EXEMPLO Guard
+'on':
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get changed files
+        id: diff
+        uses: tj-actions/changed-files@v45
+        with:
+          files_ignore: |
+            docs/**
+            tests/fixtures/**
+            node_modules/**
+            dist/**
+            build/**
+            artifacts/**
+      - name: Scan changed files for EXEMPLO markers
+        shell: bash
+        run: |
+          set -euo pipefail
+          PATTERN='(<<<EXEMPLO_INICIO>>>|<<<EXEMPLO_FIM>>>|\bEXEMPLO\b)'
+          found=0
+          if [ -z "${{ steps.diff.outputs.all_changed_files }}" ]; then
+            echo "[ci] Nenhum arquivo relevante foi alterado."
+            exit 0
+          fi
+          readarray -t CHANGED_FILES < <(echo "${{ steps.diff.outputs.all_changed_files }}")
+          for f in "${CHANGED_FILES[@]}"; do
+            if [ ! -f "$f" ]; then
+              echo "[ci] Skip $f (não é um arquivo)."
+              continue
+            fi
+            if [ "$(wc -c <"$f")" -gt $((2*1024*1024)) ]; then
+              echo "[ci] Skip $f (>2MB)"
+              continue
+            fi
+            if grep -qE "$PATTERN" "$f"; then
+              echo "::error::Marcador EXEMPLO encontrado em: $f"
+              found=1
+            fi
+          done
+          if [ "$found" -eq 1 ]; then
+            echo "::error::Marcadores 'EXEMPLO' detectados no diff do PR. Remova-os para continuar."
+            exit 1
+          fi
+          echo "[ci] EXEMPLO guard passed."

@@ -1,0 +1,39 @@
+name: "Admin: Sincronizar Regras de Proteção de Branch"
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch para aplicar as regras"
+        required: true
+        default: "main"
+
+jobs:
+  sync-rules:
+    name: "Aplicar Regras de Proteção"
+    runs-on: ubuntu-latest
+    # Diretriz de Segurança: Este job usa um ADMIN_PAT, portanto só pode ser executado manualmente.
+    if: github.event_name == 'workflow_dispatch'
+    steps:
+      - name: "Atualizar Status Checks Obrigatórios no Branch"
+        env:
+          GH_TOKEN: ${{ secrets.ADMIN_PAT }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.inputs.branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Aplicando regras de proteção para o branch '${BRANCH}'..."
+          gh api \
+            --method PUT \
+            -H "Accept: application/vnd.github+json" \
+            "/repos/${GH_REPO}/branches/${BRANCH}/protection" \
+            -f required_pull_request_reviews=null \
+            -f restrictions=null \
+            -F "enforce_admins=true" \
+            -F "required_status_checks[strict]=true" \
+            -F "required_status_checks[checks][0][context]=CI - Testes Unitários e Integração / Testes Unitários Essenciais" \
+            -F "required_status_checks[checks][1][context]=CI Aurora-Core / call-ci-template / build-and-test" \
+            -F "required_status_checks[checks][2][context]=CI Aurora-Crawler / call-ci-template / build-and-test" \
+            -F "required_status_checks[checks][3][context]=Qdrant Health / health-check"
+          echo "Regras de proteção atualizadas com sucesso."

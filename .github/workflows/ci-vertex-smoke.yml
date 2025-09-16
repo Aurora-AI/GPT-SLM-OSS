@@ -1,0 +1,35 @@
+name: CI Vertex Smoke Test
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke-test-vertex:
+    name: Smoke Test Vertex AI Adapter
+    if: github.event_name == 'workflow_dispatch' && vars.RUN_SMOKE_TESTS == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GCP_PROJECT_ID:  ${{ vars.GCP_PROJECT_ID  || secrets.GCP_PROJECT_ID }}
+      GCP_MODEL_NAME:  ${{ vars.GCP_MODEL_NAME  || 'gemini-1.5-pro' }}
+      GCP_LOCATION:    ${{ vars.GCP_LOCATION    || 'us-central1' }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_JSON }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74
+        with:
+          project_id: ${{ env.GCP_PROJECT_ID }}
+
+      - name: Run Smoke Test
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Project=${GCP_PROJECT_ID} Model=${GCP_MODEL_NAME} Location=${GCP_LOCATION}"
+          # O comando real do teste de fumaça será adicionado aqui
+          echo "Smoke test command placeholder..."

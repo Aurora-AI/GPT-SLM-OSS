@@ -1,0 +1,4 @@
+# Garantir inclusão de certs na build do devcontainer
+!certs/
+!certs/corp.crt
+!certs/corp.crt.example

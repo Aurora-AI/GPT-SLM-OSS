@@ -1,0 +1,100 @@
+name: Qdrant Health
+
+'on':
+  push:
+    branches: [ "main", "develop", "feature/**" ]
+  pull_request:
+    branches: [ "main", "develop" ]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 12 * * *"  # diário às 09:00 BRT (12:00 UTC)
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+
+      - name: Show Docker versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker version
+          docker compose version || true
+
+      - name: Ensure compose tools available
+        shell: bash
+        run: |
+          set -euo pipefail
+          # GitHub-hosted runners provide docker compose; avoid installing docker-compose-plugin here
+          docker compose version || true
+          jq --version || true
+
+      - name: Build Qdrant image if needed
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Se existir services/qdrant/Dockerfile, usa build; senão, segue com a imagem padrão do compose
+          if [ -f services/qdrant/Dockerfile ]; then
+            docker compose build aurora-qdrant
+          else
+            echo "No custom Qdrant Dockerfile found; using compose image as-is."
+          fi
+
+      - name: Up Qdrant
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose up -d aurora-qdrant
+          docker ps
+
+      - name: Wait for Qdrant readiness (HTTP)
+        shell: bash
+        run: |
+          set -euo pipefail
+          ATTEMPTS=40
+          SLEEP=5
+          URL="http://localhost:6333/readyz"
+          for i in $(seq 1 "${ATTEMPTS}"); do
+            echo "Attempt ${i}/${ATTEMPTS}: checking ${URL}"
+            if curl -fsS "${URL}" >/dev/null 2>&1; then
+              echo "Qdrant ready"
+              exit 0
+            fi
+            sleep "${SLEEP}"
+          done
+          echo "Qdrant did not become ready after $((ATTEMPTS*SLEEP)) seconds"
+          exit 1
+
+      - name: Hit /collections
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS "http://localhost:6333/collections" | jq .
+
+      - name: Dump logs on failure
+        if: failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker logs aurora-qdrant || true
+          docker compose ps || true
+          docker compose logs --no-color > qdrant-compose.log || true
+
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qdrant-logs
+          path: |
+            qdrant-compose.log
+
+      - name: Teardown
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose down -v || true

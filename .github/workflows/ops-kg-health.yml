@@ -1,0 +1,57 @@
+name: ops-kg-health
+on:
+  workflow_dispatch: {}
+  # schedule:
+  #   - cron: "17 3 * * *"
+
+jobs:
+  kg-health:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          fetch-depth: 0
+      - name: Meta (timestamp e branch)
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          TS="$(date -u +'%Y%m%d-%H%M%S')"
+          BRANCH="ops/kg-health/${TS}"
+          echo "ts=${TS}" >> "${GITHUB_OUTPUT}"
+          echo "branch_name=${BRANCH}" >> "${GITHUB_OUTPUT}"
+      - name: Persist and Create PR with Report
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "aurora-ci"
+          git config user.email "ci@auroracrm.com.br"
+          git fetch --all --prune
+          git checkout -B "${{ steps.meta.outputs.branch_name }}"
+
+          mkdir -p "docs/os_work/backups/${{ steps.meta.outputs.ts }}"
+          if [ ! -d "health/artifacts" ]; then
+            echo "health/artifacts não existe; criando diretório vazio."
+            mkdir -p "health/artifacts"
+          fi
+
+          cp -r health/artifacts/. "docs/os_work/"
+          cp -r health/artifacts/. "docs/os_work/backups/${{ steps.meta.outputs.ts }}/"
+
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "ops: KG health artifacts ${{ steps.meta.outputs.ts }}"
+            git push --set-upstream origin "${{ steps.meta.outputs.branch_name }}"
+
+            if command -v gh >/dev/null 2>&1; then
+              gh pr create --title "ops: KG health report ${{ steps.meta.outputs.ts }}" --body "Auto-generated KG health report." --base "main" --head "${{ steps.meta.outputs.branch_name }}" || echo "Falha ao criar PR, talvez já exista."
+            fi
+          else
+            echo "Sem mudanças para commitar."
+          fi
