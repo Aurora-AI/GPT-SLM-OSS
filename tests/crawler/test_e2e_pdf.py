@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
+
 from aurora_platform.modules.crawler.pipeline import run_ingestion
 
 

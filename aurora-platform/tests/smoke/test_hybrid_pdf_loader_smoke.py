@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+
 from aurora_platform.ingest import DocQuality
 from aurora_platform.ingest import docling_pipeline as dl
 from aurora_platform.modules.crawler.ingestion import load_pdf

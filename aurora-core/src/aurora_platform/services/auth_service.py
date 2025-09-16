@@ -6,9 +6,10 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from aurora_platform.core.config import settings
 from jose import JWTError, jwt
 from passlib.context import CryptContext
+
+from aurora_platform.core.config import settings
 
 __all__ = [
     "verify_password",

@@ -2,8 +2,9 @@
 Testes de segurança para sistema de allow-list do AuroraRouter.
 """
 
+from unittest.mock import mock_open, patch
+
 import pytest
-from unittest.mock import patch, mock_open
 
 from aurora_platform.src.router.router_service import (
     _allowed_module,

@@ -1,7 +1,8 @@
-from aurora_platform.schemas.browser_schemas import SummarizeURLRequest
-from aurora_platform.services.browser_engine import BrowserEngine
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
+
+from aurora_platform.schemas.browser_schemas import SummarizeURLRequest
+from aurora_platform.services.browser_engine import BrowserEngine
 
 router = APIRouter(prefix="/browser", tags=["Browser Engine"])
 

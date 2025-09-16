@@ -4,6 +4,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
+
 from backend.app.core.cortex_logger import ensure_table, log_execution
 
 

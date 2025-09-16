@@ -1,6 +1,7 @@
 import os
 
 import pytest
+
 from aurora_platform.modules.crawler.rn_contacts.runner import crawl
 
 pytestmark = pytest.mark.skipif(os.getenv("TESTING") != "1", reason="Set TESTING=1")

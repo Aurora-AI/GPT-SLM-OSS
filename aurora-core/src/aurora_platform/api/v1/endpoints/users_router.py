@@ -2,8 +2,9 @@
 
 # --- CORREÇÃO ---
 # Removido o prefixo 'src.' das importações para seguir o padrão do projeto.
-from aurora_platform.core.security import get_current_user
 from fastapi import APIRouter, Depends
+
+from aurora_platform.core.security import get_current_user
 
 router = APIRouter()
 

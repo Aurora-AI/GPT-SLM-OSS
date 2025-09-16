@@ -4,6 +4,7 @@ Unitários SEM rede para o VertexAIAdapter.
 Cobrem caminhos de sucesso e erros mapeados (rate-limit/transient/auth).
 """
 import pytest
+
 from aurora_platform.services.llm_adapters import VertexAIAdapter
 from aurora_platform.services.llm_errors import (
     AuroraAuthError,

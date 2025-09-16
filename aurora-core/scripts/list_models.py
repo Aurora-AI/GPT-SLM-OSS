@@ -1,7 +1,8 @@
 # list_models.py
 import vertexai
-from aurora_platform.core.config import settings
 from vertexai.generative_models import GenerativeModel
+
+from aurora_platform.core.config import settings
 
 print("--- Listando modelos disponíveis no Vertex AI ---")
 try:
