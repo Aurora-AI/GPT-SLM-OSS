@@ -48,13 +48,29 @@ jobs:
       - name: Install dependencies
         run: poetry install
 
+      - name: List scripts directory for debugging
+        run: |
+          echo "Contents of scripts/"
+          ls -la scripts || true
+
       - name: Run Neo4j seed script
         env:
           NEO4J_URI: bolt://localhost:7687
           NEO4J_USER: neo4j
           NEO4J_PASSWORD: testpass
         run: |
-          poetry run python3 scripts/seed_neo4j_pillars.py
+          # Prefer the new script name, but fall back to the older name if present.
+          if [ -f scripts/neo4j_seed.py ]; then
+            echo "Running scripts/neo4j_seed.py"
+            poetry run python3 scripts/neo4j_seed.py
+          elif [ -f scripts/seed_neo4j_pillars.py ]; then
+            echo "Running scripts/seed_neo4j_pillars.py"
+            poetry run python3 scripts/seed_neo4j_pillars.py
+          else
+            echo "No seed script found in scripts/" >&2
+            ls -la scripts || true
+            exit 2
+          fi
 
       - name: Verify data seeding
         env:
