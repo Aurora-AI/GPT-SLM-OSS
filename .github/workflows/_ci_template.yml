@@ -39,7 +39,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          pipx run poetry lock --check
+          pipx run poetry check
 
       - name: "Verificar metadados do pyproject.toml"
         shell: bash

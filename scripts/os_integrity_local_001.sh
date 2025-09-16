@@ -62,14 +62,14 @@ has_cmd() { command -v "$1" >/dev/null 2>&1; }
 echo -e "\n[Pilar 1/3] Verificando a integridade das dependências..."
 if has_cmd poetry; then
   set +e
-  poetry lock --check >/dev/null 2>&1
-  LOCK_OK=$?
+  poetry check >/dev/null 2>&1
+  CHECK_OK=$?
   set -e
-  if [ "$LOCK_OK" -eq 0 ]; then
+  if [ "$CHECK_OK" -eq 0 ]; then
     poetry install --no-interaction || poetry install --no-interaction --no-root || true
     echo "✅ SUCESSO: Dependências instaladas/sincronizadas."
   else
-    echo "AVISO: poetry.lock desatualizado em relação ao pyproject. Usando ambiente existente sem reinstalar."
+    echo "AVISO: poetry check falhou; ambiente pode estar inconsistente. Usando ambiente existente sem reinstalar."
   fi
 else
   echo "WARN: Poetry não encontrado. Usando ambiente local atual (pular instalação)."
