@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent
 
 # Paths to ensure are on sys.path (insert at front to take precedence)
 PATHS = [
+    str(ROOT.resolve()),
     str((ROOT / "src").resolve()),
     str((ROOT / "aurora-core" / "src").resolve()),
     str((ROOT / "scripts").resolve()),
