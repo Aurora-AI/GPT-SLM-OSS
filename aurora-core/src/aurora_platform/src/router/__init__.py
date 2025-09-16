@@ -14,9 +14,21 @@ try:
     # Tenta importar o módulo 'src.router' que deve ser o caminho preferencial.
     importlib.import_module("src.router")
     # Se bem-sucedido, o Python agora conhece 'src' como um pacote de topo.
-    # Adicionalmente, mapeia 'aurora_platform.src.router' para 'src.router' para garantir
-    # que ambos os caminhos de importação funcionem de forma intercambiável.
-    sys.modules["aurora_platform.src.router"] = sys.modules["src.router"]
+    # Importa explicitamente submódulos que os testes geralmente referenciam
+    # e cria aliases no sys.modules para os nomes legados.
+    try:
+        importlib.import_module("src.router.router_service")
+    except ImportError:
+        # Não crítico — apenas tenta carregar o submódulo se disponível.
+        pass
+
+    # Mapeia o pacote pai e quaisquer submódulos carregados para os nomes legados
+    for name, mod in list(sys.modules.items()):
+        if name == "src.router":
+            sys.modules["aurora_platform.src.router"] = mod
+        elif name.startswith("src.router."):
+            legacy_name = "aurora_platform." + name
+            sys.modules[legacy_name] = mod
 
 except ImportError:
     # Se a importação direta falhar, recorre a uma carga manual como fallback.
