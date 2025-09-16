@@ -1,7 +1,0 @@
-aurora-core/src/aurora_platform/schemas/etp_schemas.py:19: error: Incompatible types in assignment (expression has type "List[<nothing>]", variable has type "Optional[List[str]]")  [assignment]
-aurora-core/src/aurora_platform/core/two_factor.py:5: error: Skipping analyzing "qrcode": module is installed, but missing library stubs or py.typed marker  [import]
-aurora-core/src/aurora_platform/core/two_factor.py:5: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports
-aurora-core/src/aurora_platform/modules/rag/search/reranker.py:6: error: Cannot find implementation or library stub for module named "aurora_platform.modules.rag.search.hybrid"  [import]
-aurora-core/src/aurora_platform/services/cliente_service.py:4: error: Skipping analyzing "firebase_admin": module is installed, but missing library stubs or py.typed marker  [import]
-/home/vscode/.local/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py:2: error: disable_error_code: Invalid error code(s): method-assign  [misc]
-/home/vscode/.local/lib/python3.11/site-packages/torch/_dynamo/debug_utils.py:2: error: disable_error_code: Invalid error code(s): method-assign  [misc]

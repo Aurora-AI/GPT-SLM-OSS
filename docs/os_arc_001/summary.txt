@@ -1,7 +1,0 @@
-Branch: feat/arc-001-consolidate-architecture
-aurora_platform files:  114
-aurora_core files:  125
-backend_app files:  18
-intersection count:  87
-only in aurora_platform count:  27
-only in backend/app not in core count:  16
