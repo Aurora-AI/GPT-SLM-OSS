@@ -30,7 +30,7 @@ jobs:
       - name: "Instalar pacote em modo editável"
         run: poetry run python -m pip install -e .
       - name: "Definir PYTHONPATH"
-        run: echo "PYTHONPATH=${GITHUB_WORKSPACE}" >> $GITHUB_ENV
+        run: echo "PYTHONPATH=${GITHUB_WORKSPACE}" >> "$GITHUB_ENV"
       - name: "Rodar testes (excluindo conectores)"
         run: poetry run pytest -q --ignore=tests/connectors/
       - name: "Restaurar diretórios placeholder"
@@ -72,7 +72,7 @@ jobs:
       - name: "Instalar pacote em modo editável"
         run: poetry run python -m pip install -e .
       - name: "Definir PYTHONPATH"
-        run: echo "PYTHONPATH=${GITHUB_WORKSPACE}" >> $GITHUB_ENV
+        run: echo "PYTHONPATH=${GITHUB_WORKSPACE}" >> "$GITHUB_ENV"
       - name: "Wait for Qdrant to be healthy"
         shell: bash
         run: |
