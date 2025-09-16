@@ -21,9 +21,10 @@ jobs:
         ports:
           - 7687:7687
         env:
-          NEO4J_AUTH: neo4j/neo4j
+          # Use a non-default initial password to satisfy Neo4j >=5 policies
+          NEO4J_AUTH: neo4j/testpass
         options: >-
-          --health-cmd="cypher-shell -u neo4j -p neo4j 'RETURN 1'"
+          --health-cmd="cypher-shell -u neo4j -p testpass 'RETURN 1'"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=30
@@ -44,7 +45,7 @@ jobs:
         env:
           AURA_NEO4J_URI: bolt://localhost:7687
           AURA_NEO4J_USERNAME: neo4j
-          AURA_NEO4J_PASSWORD: neo4j
+          AURA_NEO4J_PASSWORD: testpass
         shell: bash
         run: |
           set -euo pipefail
@@ -55,7 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           cid="$(docker ps -q --filter "ancestor=neo4j:5")"
-          docker exec "${cid}" cypher-shell -u neo4j -p neo4j \
+          docker exec "${cid}" cypher-shell -u neo4j -p testpass \
             'MATCH (p:Pillar) RETURN count(p) AS c' | tee /tmp/out
           grep -qE '\b([5-9]|[1-9][0-9]+)\b' /tmp/out
 
@@ -65,5 +66,5 @@ jobs:
         run: |
           set -euo pipefail
           cid="$(docker ps -q --filter "ancestor=neo4j:5")"
-          docker exec "${cid}" cypher-shell -u neo4j -p neo4j \
+          docker exec "${cid}" cypher-shell -u neo4j -p testpass \
             'MATCH (p:Pillar) RETURN p.key, p.name ORDER BY p.key'
