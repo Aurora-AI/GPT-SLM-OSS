@@ -19,28 +19,22 @@ jobs:
         extras: [ "none", "html+pdf+docx" ]
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
       - name: Install Poetry
         run: pipx install poetry
-
       - name: Validate Poetry lockfile
         shell: bash
         run: |
           set -euo pipefail
           poetry install --no-interaction --no-root
           poetry check
-
       - name: Install base deps
         run: poetry install --no-interaction --no-root
-
       - name: Install crawler extras (if any)
         if: matrix.extras == 'html+pdf+docx'
         run: poetry install --no-interaction --no-root -E crawler-html -E crawler-pdf -E crawler-docx
-
       - name: Run tests (crawler)
         env:
           PYTHONPATH: .

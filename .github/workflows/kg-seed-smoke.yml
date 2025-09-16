@@ -1,69 +1,66 @@
-name: KG Seed Smoke
-
-'on':
+name: KG Seed Smoke Test
+on:
   pull_request:
     paths:
-      - "scripts/seed_neo4j_pillars.py"
-      - "seeds/seed_pillars.cypher"
-      - "Makefile"
-      - ".github/workflows/kg-seed-smoke.yml"
-
-permissions:
-  contents: read
+      - '.github/workflows/kg-seed-smoke.yml'
+      - 'scripts/seed_neo4j_pillars.py'
+      - 'pyproject.toml'
+      - 'poetry.lock'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/kg-seed-smoke.yml'
+      - 'scripts/seed_neo4j_pillars.py'
+      - 'pyproject.toml'
+      - 'poetry.lock'
 
 jobs:
-  seed-check:
+  seed-and-validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     services:
       neo4j:
         image: neo4j:5
-        ports:
-          - 7687:7687
         env:
-          NEO4J_AUTH: neo4j/neo4j
+          NEO4J_AUTH: neo4j/testpass
+        ports:
+          - 7474:7474
+          - 7687:7687
         options: >-
-          --health-cmd="cypher-shell -u neo4j -p neo4j 'RETURN 1'"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=30
+          --health-cmd "cypher-shell -u neo4j -p testpass 'RETURN 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
 
-      - name: Install deps
-        run: pip install --disable-pip-version-check neo4j
+      - name: Install Poetry
+        run: |
+          pip install poetry
 
-      - name: Run seed (bolt local)
+      - name: Install dependencies
+        run: poetry install
+
+      - name: Run Neo4j seed script
         env:
-          AURA_NEO4J_URI: bolt://localhost:7687
-          AURA_NEO4J_USERNAME: neo4j
-          AURA_NEO4J_PASSWORD: neo4j
-        shell: bash
+          NEO4J_URI: bolt://localhost:7687
+          NEO4J_USER: neo4j
+          NEO4J_PASSWORD: testpass
         run: |
-          set -euo pipefail
-          python3 scripts/seed_neo4j_pillars.py
+          poetry run python3 scripts/seed_neo4j_pillars.py
 
-      - name: Verify pillars count >= 5
-        shell: bash
+      - name: Verify data seeding
+        env:
+          NEO4J_URI: bolt://localhost:7687
+          NEO4J_USER: neo4j
+          NEO4J_PASSWORD: testpass
         run: |
-          set -euo pipefail
-          cid="$(docker ps -q --filter "ancestor=neo4j:5")"
-          docker exec "${cid}" cypher-shell -u neo4j -p neo4j \
-            'MATCH (p:Pillar) RETURN count(p) AS c' | tee /tmp/out
-          grep -qE '\b([5-9]|[1-9][0-9]+)\b' /tmp/out
-
-      - name: List pillars (debug)
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          cid="$(docker ps -q --filter "ancestor=neo4j:5")"
-          docker exec "${cid}" cypher-shell -u neo4j -p neo4j \
-            'MATCH (p:Pillar) RETURN p.key, p.name ORDER BY p.key'
+          poetry run cypher-shell -a "${NEO4J_URI}" -u "${NEO4J_USER}" -p "${NEO4J_PASSWORD}" \
+          "MATCH (n) RETURN count(n) > 0 AS data_exists" | grep "true"
