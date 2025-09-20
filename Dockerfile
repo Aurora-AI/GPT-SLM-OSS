@@ -23,7 +23,7 @@ COPY requirements.txt /app/requirements.txt
 RUN ${VENV_PATH}/bin/pip install --no-cache-dir -r /app/requirements.txt
 
 # Agora copie só o código-fonte e configs mínimas
-COPY aurora-core/src/ /app/aurora-core/src/
+COPY elysian/aurora-core/src/ /app/aurora-core/src/
 COPY alembic/ /app/alembic/
 COPY alembic.ini /app/alembic.ini
 COPY config/ /app/config/

@@ -167,6 +167,11 @@ data/outputs/
 .tmp/
 .tmp.*
 .tmp.driveupload/
+.crawler_assets/
 
 # Extra safety: ignore nested .git metadata directories acidentalmente incluídos
 **/*.git/**
+
+# ignore root-level patch files
+/*.patch
+!tests/**

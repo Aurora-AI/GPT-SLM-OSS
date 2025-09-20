@@ -8,11 +8,12 @@ located under the legacy folder ``aurora-platform/src/`` (or alternatives).
 This is a minimal, defensive shim intended to remain until the codebase is
 fully normalized to a single layout.
 """
-
 from __future__ import annotations
 
-from pathlib import Path
+import importlib
 import sys
+from pathlib import Path
+from typing import Any
 
 # Compute repository root from this file's location. Path structure is expected:
 #   <repo>/src/aurora_platform/src/__init__.py

@@ -22,7 +22,7 @@ COPY . /app
 
 # 3) Tornamos o código importável em ambos os layouts (src/ e raiz)
 #    Sem depender de Poetry: funciona em qualquer ambiente.
-ENV PYTHONPATH=/app/src:/app:/app/aurora-core/src
+ENV PYTHONPATH=/app/src:/app:/app/elysian/aurora-core/src:/app/elysian/aurora-platform/src
 
 # 4) (Opcional) Se houver pyproject.toml, tenta instalar -e .
 RUN if [ -f "pyproject.toml" ]; then pip install -e . || true; fi

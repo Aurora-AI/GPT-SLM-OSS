@@ -1,0 +1,17 @@
+name: guard-patch-files
+
+on:
+  pull_request:
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Block root-level .patch files
+        run: |
+          set -e
+          if git ls-files '*.patch' | grep -E '^[^/]+\\.patch$'; then
+            echo "Root-level .patch files found. Move them to docs/patches/ or publish as release artifacts." >&2
+            exit 1
+          fi

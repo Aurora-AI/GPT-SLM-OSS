@@ -159,3 +159,48 @@ release: release-notes
 release-auto:
 	@if [ -z "$(VERSION)" ]; then echo "Use: make release-auto VERSION=x.y.z"; exit 1; fi
 	@gh release create v$(VERSION) --title "Aurora Platform v$(VERSION)" --generate-notes
+
+# ----------------------------
+# Crawler MVP helpers
+# ----------------------------
+.PHONY: crawler-venv crawler-install crawler-test crawler-fmt crawler-lint crawler-smoke crawl-demo run-api metrics
+
+crawler-venv:
+	python -m venv .venv && . .venv/bin/activate
+
+crawler-install:
+	pip install -U pip
+	pip install -r requirements.txt
+
+crawler-test:
+	pytest tests/crawler -q
+
+crawler-smoke:
+	python - <<'PY'
+import asyncio
+from aurora_platform.modules.crawler.orchestration.runner import run
+asyncio.run(run(["https://example.com", "https://www.python.org"], concurrency=2, run_seconds=2.0))
+PY
+
+crawl-demo:
+	CRAWLER_DISCOVERY=0 CRAWLER_MAX_DEPTH=0 \
+	python - <<'PY'
+import asyncio
+from aurora_platform.modules.crawler.orchestration.runner import run
+asyncio.run(run(["https://example.com", "https://www.python.org"], concurrency=3, run_seconds=5.0))
+PY
+
+run-api:
+	uvicorn aurora_platform.modules.crawler.app:app --host 0.0.0.0 --port 8088
+
+metrics:
+	curl -s http://localhost:8088/metrics | head -n 30
+
+crawler-fmt:
+	python -m pip install black==24.8.0 ruff==0.6.9
+	black src tests
+	ruff check --fix src tests
+
+crawler-lint:
+	python -m pip install ruff==0.6.9
+	ruff check src tests

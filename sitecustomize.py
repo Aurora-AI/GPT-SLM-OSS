@@ -3,7 +3,7 @@ sitecustomize.py — early sys.path adjustments for test discovery
 
 This file is intentionally minimal and designed to be loaded by the
 Python interpreter automatically on startup (when available on sys.path).
-It ensures the consolidated source tree ('aurora-core/src') and the
+It ensures the consolidated source tree ('elysian/aurora-core/src') and the
 top-level 'scripts' directory are present on sys.path before pytest
 begins test collection, avoiding subtle import-order issues.
 
@@ -26,7 +26,8 @@ ROOT = Path(__file__).resolve().parent
 PATHS = [
     str(ROOT.resolve()),
     str((ROOT / "src").resolve()),
-    str((ROOT / "aurora-core" / "src").resolve()),
+    str((ROOT / "elysian" / "aurora-core" / "src").resolve()),
+    str((ROOT / "elysian" / "aurora-platform" / "src").resolve()),
     str((ROOT / "scripts").resolve()),
 ]
 
