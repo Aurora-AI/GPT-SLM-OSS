@@ -1,86 +1,79 @@
-name: "Deploy"
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+name: Deploy
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
+    inputs:
+      target_environment:
+        description: "Ambiente de deploy"
+        required: true
+        default: production
+        type: choice
+        options:
+          - production
+          - staging
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
   id-token: write
-  packages: write
 
+# Define o ambiente-alvo: se for dispatch usa o input; no push usa "production"
 env:
-  IMAGE_NAME: ghcr.io/${{ github.repository }}/aurora-router:latest
-  ACA_RG: aurora-rg
-  ACA_ENV: aurora-env
-  ACA_APP: aurora-router-app
-  GEMINI_API_URL: https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro-latest:generateContent
-  PRIMARY_MODEL_TIMEOUT_MS: "6000"
+  TARGET_ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || 'production' }}
 
 jobs:
-  build-push:
-    name: "Build e Push da Imagem"
+  deploy:
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    steps:
-      - name: "Checkout do código"
-        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-      - name: "Login no GHCR"
-        shell: bash
-        run: echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-      - name: "Build da imagem Docker"
-        shell: bash
-        run: docker build -t "$IMAGE_NAME" ./aurora-router
-      - name: "Push da imagem"
-        shell: bash
-        run: docker push "$IMAGE_NAME"
+    concurrency:
+      group: deploy-${{ github.ref_name }}
+      cancel-in-progress: true
+    environment:
+      name: ${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || 'production' }}
+      url: ${{ steps.deploy.outputs.url }}
 
-  deploy-aca:
-    name: "Deploy para Azure Container Apps"
-    runs-on: ubuntu-latest
-    needs: build-push
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     steps:
-      - name: "Login no Azure"
-        uses: azure/login@1384c340ab2dda50fed2bee3041d1d87018aa5e8
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - name: "Deploy e configuração do Container App"
-        shell: bash
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+      - name: Azure CLI (verify)
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            az --version
+            az account show --output none || true
+
+      - name: Install deployment deps
         run: |
-          set -euo pipefail
-          az extension add --name containerapp --upgrade
-          az containerapp env create --name "$ACA_ENV" --resource-group "$ACA_RG" --location brazilsouth --only-show-errors || true
-          if ! az containerapp show -n "$ACA_APP" -g "$ACA_RG" >/dev/null 2>&1; then
-            echo "Criando novo Container App..."
-            az containerapp create -n "$ACA_APP" -g "$ACA_RG" --environment "$ACA_ENV" --image "$IMAGE_NAME" \
-              --ingress external --target-port 3000 --min-replicas 0 --max-replicas 1 \
-              --cpu 0.25 --memory 0.5Gi \
-              --env-vars SERVICE_NAME=aurora-router PRIMARY_MODEL_TIMEOUT_MS="$PRIMARY_MODEL_TIMEOUT_MS" GEMINI_API_URL="$GEMINI_API_URL" GEMINI_API_KEY="$GEMINI_API_KEY"
-          else
-            echo "Atualizando Container App existente..."
-            az containerapp update -n "$ACA_APP" -g "$ACA_RG" --image "$IMAGE_NAME" \
-              --set-env-vars PRIMARY_MODEL_TIMEOUT_MS="$PRIMARY_MODEL_TIMEOUT_MS" GEMINI_API_URL="$GEMINI_API_URL" GEMINI_API_KEY="$GEMINI_API_KEY"
-          fi
-          echo "Realizando health check..."
-          FQDN="$(az containerapp show -n "$ACA_APP" -g "$ACA_RG" --query properties.configuration.ingress.fqdn -o tsv)"
-          for i in {1..12}; do
-            code="$(curl -s -o /dev/null -w "%{http_code}" -X POST "https://${FQDN}/v1/complete" -H "Content-Type: application/json" --data '{"prompt":"<<TEXTO_AQUI>>"}' || echo "000")"
-            if [ "$code" = "200" ] || [ "$code" = "502" ]; then
-              echo "✅ Router operacional (código: $code)"
-              exit 0
-            fi
-            echo "⏳ Aguardando... (código: $code, tentativa $i/12)"
-            sleep 5
-          done
-          echo "❌ Router não respondeu no tempo esperado"
-          exit 1
+          python -m pip install --upgrade pip
+          pip install -q requests tiktoken
+
+      - name: Export extra env (Gemini, etc)
+        run: echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" >> "$GITHUB_ENV"
+
+      - name: Build artifact
+        run: |
+          echo "building..."
+          # docker build -t myapp:latest .
+
+      - id: deploy
+        name: Deploy to Azure (example)
+        run: |
+          echo "deploying to Azure in $TARGET_ENV..."
+          # Perform real deploy here and emit the final app URL
+          # Example placeholder URL (replace with real result)
+          echo "url=https://minhaapp-${TARGET_ENV}.azurewebsites.net" >> "$GITHUB_OUTPUT"

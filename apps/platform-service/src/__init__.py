@@ -8,6 +8,7 @@ located under the legacy folder ``aurora-platform/src/`` (or alternatives).
 This is a minimal, defensive shim intended to remain until the codebase is
 fully normalized to a single layout.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -43,3 +44,30 @@ for _p in _candidates:
 
 # done - keep __all__ minimal
 __all__ = []
+
+
+# Garante compatibilidade extra: tenta localizar e expor o pacote router que vive
+# fora da árvore padrão do pacote, por exemplo em
+# elysian/aurora-platform/src/router/router_service.py
+try:
+    import sys
+    from pathlib import Path
+
+    _here = Path(__file__).resolve()
+    # Procura por um candidato razoável subindo alguns níveis
+    for i in range(1, 8):
+        if i < len(_here.parents):
+            root = _here.parents[i]
+        else:
+            root = None
+        if not root:
+            break
+        candidate = root / "elysian" / "aurora-platform" / "src"
+        if candidate.is_dir():
+            p = str(candidate)
+            if p not in sys.path:
+                sys.path.insert(0, p)
+            break
+except Exception:
+    # Não falha a importação do pacote se não encontrar o path legado.
+    pass

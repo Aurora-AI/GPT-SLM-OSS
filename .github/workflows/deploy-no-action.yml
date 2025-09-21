@@ -1,0 +1,59 @@
+name: Deploy (no-action)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_environment:
+        description: "Ambiente de deploy"
+        required: true
+        default: "production"
+        type: choice
+        options: [production, staging]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  TARGET_ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || 'production' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event_name == 'workflow_dispatch' && inputs.target_environment || 'production' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install deployment deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -q requests tiktoken
+
+      - name: Export extra env (Gemini, etc)
+        run: echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" >> "$GITHUB_ENV"
+
+      - name: Build artifact
+        run: |
+          echo "building..."
+          # docker build -t myapp:latest .
+
+      - name: Deploy to Azure (example)
+        run: |
+          echo "deploying to Azure in $TARGET_ENV..."
+          az account show
+          # az webapp up ...
