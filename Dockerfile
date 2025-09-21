@@ -11,6 +11,19 @@ RUN python -m venv ${VENV_PATH} \
 # Dependências nativas mínimas (adicione libs de sistema se necessário)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
+    ca-certificates \
+    libssl-dev \
+    libffi-dev \
+    libpq-dev \
+    pkg-config \
+    gcc \
+    g++ \
+    gfortran \
+    libblas-dev \
+    liblapack-dev \
+    libxml2-dev \
+    libxslt1-dev \
+    libgeos-dev \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -20,7 +33,13 @@ COPY pyproject.toml poetry.lock* /app/
 COPY requirements.txt /app/requirements.txt
 
 # Instala dependências no MESMO venv do runtime
-RUN ${VENV_PATH}/bin/pip install --no-cache-dir -r /app/requirements.txt
+RUN if [ -f /app/pyproject.toml ]; then \
+            /opt/venv/bin/pip install poetry && \
+            poetry export -f requirements.txt --without-hashes --output /app/requirements.export.txt || true && \
+            ${VENV_PATH}/bin/pip install --no-cache-dir -r /app/requirements.export.txt; \
+        elif [ -f /app/requirements.txt ]; then \
+            ${VENV_PATH}/bin/pip install --no-cache-dir -r /app/requirements.txt; \
+        fi
 
 # Agora copie só o código-fonte e configs mínimas
 COPY elysian/aurora-core/src/ /app/aurora-core/src/

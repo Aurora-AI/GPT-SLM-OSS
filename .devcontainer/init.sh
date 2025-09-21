@@ -11,8 +11,13 @@ if [[ -f "pyproject.toml" ]]; then
 fi
 
 if [[ -f "requirements.txt" ]]; then
-  echo "[init] Detected requirements.txt → pip install -r requirements.txt"
-  python -m pip install -r requirements.txt
+  echo "[init] Detected requirements.txt → attempting poetry export fallback"
+  if command -v poetry >/dev/null 2>&1 && [ -f pyproject.toml ]; then
+    poetry export -f requirements.txt --without-hashes --output /tmp/requirements.txt || true
+    python -m pip install -r /tmp/requirements.txt || python -m pip install -r requirements.txt
+  else
+    python -m pip install -r requirements.txt
+  fi
 fi
 
 python --version

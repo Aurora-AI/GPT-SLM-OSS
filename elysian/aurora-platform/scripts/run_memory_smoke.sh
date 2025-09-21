@@ -54,12 +54,24 @@ fi
 . "$VENV_DIR/bin/activate"
 
 if [ "$INSTALL_DEPS" = true ]; then
-  echo "Installing dependencies from requirements.txt" | tee -a "$LOGFILE"
+  echo "Installing dependencies (poetry export fallback)" | tee -a "$LOGFILE"
   pip install -U pip 2>&1 | tee -a "$LOGFILE"
-  if [ -f requirements.txt ]; then
-    pip install -r requirements.txt 2>&1 | tee -a "$LOGFILE"
+  if [ -f pyproject.toml ]; then
+    pip install poetry 2>&1 | tee -a "$LOGFILE" || true
+    poetry export -f requirements.txt --without-hashes --output /tmp/requirements.smoke.txt 2>&1 | tee -a "$LOGFILE" || true
+    if [ -f /tmp/requirements.smoke.txt ]; then
+      pip install -r /tmp/requirements.smoke.txt 2>&1 | tee -a "$LOGFILE"
+    elif [ -f requirements.txt ]; then
+      pip install -r requirements.txt 2>&1 | tee -a "$LOGFILE"
+    else
+      echo "No requirements.txt available after poetry export." | tee -a "$LOGFILE"
+    fi
   else
-    echo "No requirements.txt found in $ROOT_DIR" | tee -a "$LOGFILE"
+    if [ -f requirements.txt ]; then
+      pip install -r requirements.txt 2>&1 | tee -a "$LOGFILE"
+    else
+      echo "No requirements.txt found in $ROOT_DIR" | tee -a "$LOGFILE"
+    fi
   fi
 fi
 

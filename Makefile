@@ -169,8 +169,13 @@ crawler-venv:
 	python -m venv .venv && . .venv/bin/activate
 
 crawler-install:
-	pip install -U pip
-	pip install -r requirements.txt
+	python -m pip install -U pip
+	if [ -f pyproject.toml ]; then \
+		python -m pip install poetry; \
+		poetry install --no-interaction --no-ansi || true; \
+	else \
+		pip install -r requirements.txt; \
+	fi
 
 crawler-test:
 	pytest tests/crawler -q

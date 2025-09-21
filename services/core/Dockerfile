@@ -6,16 +6,34 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # Pacotes básicos de build (ajudam em wheels nativas)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
+  build-essential \
+  curl \
+  ca-certificates \
+  libssl-dev \
+  libffi-dev \
+  libpq-dev \
+  pkg-config \
+  gcc \
+  g++ \
+  gfortran \
+  libblas-dev \
+  liblapack-dev \
+  libxml2-dev \
+  libxslt1-dev \
+  libgeos-dev \
+  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
 # 1) Copiamos manifestos de dependência se existirem
 #    (requirements.txt preferido; se não existir, seguimos adiante)
 COPY requirements.txt* /tmp/deps/
-RUN if [ -f /tmp/deps/requirements.txt ]; then pip install -r /tmp/deps/requirements.txt; fi
+# Prefer poetry-export if a pyproject is present; otherwise fall back to requirements.txt
+RUN if [ -f pyproject.toml ]; then \
+      pip install poetry && \
+      poetry export -f requirements.txt --without-hashes --output /tmp/deps/requirements.txt || true; \
+    fi && \
+    if [ -f /tmp/deps/requirements.txt ]; then pip install -r /tmp/deps/requirements.txt; fi
 
 # 2) Copiamos TODO o repo (garante que o módulo 'aurora_platform' entre na imagem)
 COPY . /app

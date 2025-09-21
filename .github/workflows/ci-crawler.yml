@@ -24,8 +24,15 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: |
+          set -euo pipefail
           python -m pip install -U pip
-          pip install -r requirements.txt
+          if [ -f pyproject.toml ]; then
+            python -m pip install poetry
+            poetry config virtualenvs.create false
+            poetry install --no-interaction --no-ansi
+          elif [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
       - name: Run crawler tests
         run: pytest tests/crawler -q
 
@@ -39,8 +46,15 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies (integration)
         run: |
+          set -euo pipefail
           python -m pip install -U pip
-          pip install -r requirements.txt
+          if [ -f pyproject.toml ]; then
+            python -m pip install poetry
+            poetry config virtualenvs.create false
+            poetry install --no-interaction --no-ansi
+          elif [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
       - name: Run integration suite
         env:
           CRAWLER_EMIT_TABLE_CSV: "1"
