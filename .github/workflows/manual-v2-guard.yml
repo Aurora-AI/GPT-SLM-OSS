@@ -1,0 +1,48 @@
+name: manual-v2-guard
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify Manual V2 presence and agent references
+        shell: bash
+        run: |
+          set -euo pipefail
+          MANUAL="docs/manuals/MANUAL_DE_CONSTRUCAO_AURORA_V2.md"
+          if [[ ! -f "$MANUAL" ]]; then
+            echo "::error::Manual V2 missing at $MANUAL"; exit 1
+          fi
+
+          declare -a FILES=(
+            "GEMINI.md"
+            "CODEX.md"
+            "COPILOT.md"
+            "AMAZON_Q.md"
+          )
+
+          missing=0
+          for f in "${FILES[@]}"; do
+            if [[ ! -f "$f" ]]; then
+              echo "::error file=$f::Agent context file missing: $f"
+              missing=1
+              continue
+            fi
+            if ! grep -q "docs/manuals/MANUAL_DE_CONSTRUCAO_AURORA_V2.md" "$f"; then
+              echo "::error file=$f::Reference to Manual V2 missing in $f"
+              missing=1
+            fi
+          done
+
+          if [[ $missing -ne 0 ]]; then
+            echo "Manual V2 guard failed"; exit 1
+          fi
+
+          echo "Manual V2 guard passed"
