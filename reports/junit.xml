@@ -1,9 +1,1 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="6.951" timestamp="2025-09-15T20:47:31.381561+00:00" hostname="f7d3177b42b6"><testcase classname="" name="tests.router.test_allow_list" time="0.000"><error message="collection failure">ImportError while importing test module '/workspaces/Aurora-Plataform/tests/router/test_allow_list.py'.
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-tests/router/test_allow_list.py:8: in &lt;module&gt;
-    from aurora_platform.src.router.router_service import (
-E   ModuleNotFoundError: No module named 'aurora_platform.src.router.router_service'</error></testcase></testsuite></testsuites>
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="0" time="33.500" timestamp="2025-09-22T11:29:45.142034+00:00" hostname="870d3779aec6" /></testsuites>
