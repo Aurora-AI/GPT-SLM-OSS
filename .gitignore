@@ -113,6 +113,8 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+.venv_os_fix_verify/
+.venv_tests/
 
 # Spyder project settings
 .spyderproject
