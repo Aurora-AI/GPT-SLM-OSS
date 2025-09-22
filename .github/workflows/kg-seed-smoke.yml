@@ -41,12 +41,8 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install Poetry
-        run: |
-          pip install poetry
-
-      - name: Install dependencies
-        run: poetry install
+      - name: Install Python dependencies
+        uses: ./.github/actions/python-install
 
       - name: List scripts directory for debugging
         run: |

@@ -24,14 +24,8 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Poetry
-        run: pip install poetry
-
-      - name: Configure Poetry
-        run: poetry config virtualenvs.create false
-
-      - name: Install dependencies
-        run: poetry install --no-interaction --no-root
+      - name: Install Python dependencies
+        uses: ./.github/actions/python-install
 
       - name: Run ingest (placeholder)
         shell: bash

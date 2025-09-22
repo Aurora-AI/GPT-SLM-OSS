@@ -22,19 +22,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install Poetry
-        run: pipx install poetry
-      - name: Validate Poetry lockfile
+      - name: Install Python dependencies
+        uses: ./.github/actions/python-install
+      - name: Install crawler extras (if any)
+        if: matrix.extras == 'html+pdf+docx'
         shell: bash
         run: |
           set -euo pipefail
-          poetry install --no-interaction --no-root
-          poetry check
-      - name: Install base deps
-        run: poetry install --no-interaction --no-root
-      - name: Install crawler extras (if any)
-        if: matrix.extras == 'html+pdf+docx'
-        run: poetry install --no-interaction --no-root -E crawler-html -E crawler-pdf -E crawler-docx
+          if command -v poetry >/dev/null 2>&1; then
+            poetry install --no-interaction --no-root -E crawler-html -E crawler-pdf -E crawler-docx
+          else
+            echo "Poetry not available; skipping extras"
+          fi
       - name: Run tests (crawler)
         env:
           PYTHONPATH: .

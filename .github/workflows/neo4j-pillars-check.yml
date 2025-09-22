@@ -1,6 +1,6 @@
 name: Neo4j Pillars Check
 
-'on':
+on:
   push:
     branches: [ feat/memory-adk-f1 ]
     paths:
@@ -39,27 +39,15 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        uses: actions/checkout@v4
 
       - name: Setup Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install deps (poetry or pip)
-        shell: bash
-        run: |
-          set -euo pipefail
-          python -m pip install -U pip
-          if [ -f pyproject.toml ]; then
-            python -m pip install poetry
-            poetry config virtualenvs.create false
-            poetry install --no-interaction --no-ansi
-          elif [ -f requirements.txt ]; then
-            pip install -r requirements.txt
-          else
-            pip install "neo4j>=5.22.0"
-          fi
+      - name: Install Python dependencies
+        uses: ./.github/actions/python-install
 
       - name: Wait for Neo4j health
         shell: bash
@@ -114,3 +102,4 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/neo4j_check_pillars.py --strict
+

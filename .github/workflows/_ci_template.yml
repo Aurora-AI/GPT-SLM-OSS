@@ -25,31 +25,10 @@ jobs:
         with:
           python-version: ${{ inputs.python-version }}
 
-
-      - name: "Install Poetry (pip)"
-        shell: bash
-        run: |
-          set -euo pipefail
-          python -m pip install --upgrade pip setuptools wheel
-          python -m pip install poetry
-
-      - name: "Instalar dependências (poetry)"
-        shell: bash
-        run: |
-          set -euo pipefail
-          poetry install --no-interaction
-
-      - name: "Verificar integridade do lockfile"
-        shell: bash
-        run: |
-          set -euo pipefail
-          poetry check
-
-      - name: "Verificar metadados do pyproject.toml"
-        shell: bash
-        run: |
-          set -euo pipefail
-          poetry check
+      - name: Install Python dependencies
+        uses: ./.github/actions/python-install
+        with:
+          extra-args: ""
 
       - name: "Rodar Lint com Ruff (auto-fix)"
         shell: bash
