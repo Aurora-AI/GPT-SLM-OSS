@@ -79,7 +79,9 @@ class YoutubeTranscriptExtractionService:
         for url in video_urls:
             video_id = url.split("v=")[-1] if "v=" in url else url.split("/")[-1]
             log_path = self._secure_join(self.workspace_dir, f"transcript_{video_id}.log")
-            transcript_txt_path = self._secure_join(self.workspace_dir, f"transcript_{video_id}.txt")
+            transcript_txt_path = self._secure_join(
+                self.workspace_dir, f"transcript_{video_id}.txt"
+            )
 
             try:
                 cmd = [
@@ -115,7 +117,9 @@ class YoutubeTranscriptExtractionService:
                     self._log(log_path, "success", url, "Transcrição extraída com sucesso.")
                 else:
                     # Fallback para áudio
-                    logger.warning(f"[OS-{self.ordem_servico_id}] Sem legendas em {url}, iniciando fallback por áudio.")
+                    logger.warning(
+                        f"[OS-{self.ordem_servico_id}] Sem legendas em {url}, iniciando fallback por áudio."
+                    )
                     summary["fallback"] += 1
                     transcript = AudioTranscriptionService().transcribe_audio(url)
                     if transcript:

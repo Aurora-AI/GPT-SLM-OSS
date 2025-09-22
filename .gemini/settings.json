@@ -1,0 +1,21 @@
+{
+  "version": "1.0",
+  "preferences": {
+    "model": "gemini-1.5-pro",
+    "temperature": 0.1
+  },
+  "tools": [],
+  "context": {
+    "include": [
+      "**/*.py",
+      "pyproject.toml",
+      "README.md",
+      "GEMINI.md"
+    ],
+    "exclude": [
+      ".venv/",
+      "__pycache__/",
+      "*.egg-info/"
+    ]
+  }
+}

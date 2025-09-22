@@ -43,7 +43,9 @@ class QdrantAdapter:
                         size=1536,  # Tamanho compatível com embeddings OpenAI
                         distance=models.Distance.COSINE,
                     ),
-                    optimizers_config=models.OptimizersConfigDiff(indexing_threshold=0, memmap_threshold=2000),
+                    optimizers_config=models.OptimizersConfigDiff(
+                        indexing_threshold=0, memmap_threshold=2000
+                    ),
                 )
         except Exception as e:
             logging.error(f"Erro ao criar coleção Qdrant: {e}")
@@ -77,7 +79,10 @@ class QdrantAdapter:
                 limit=k,
             )
 
-            return [{"id": result.id, "score": result.score, "payload": result.payload} for result in search_result]
+            return [
+                {"id": result.id, "score": result.score, "payload": result.payload}
+                for result in search_result
+            ]
         except Exception as e:
             logging.error(f"Erro na busca Qdrant: {e}")
             return []

@@ -18,6 +18,7 @@ except Exception:  # pragma: no cover
 @dataclass
 class IngestedDocument:
     """Documento normalizado mínimo usado pelo pipeline de indexação."""
+
     content: str
     mime_type: str
     source: str
@@ -89,8 +90,7 @@ def _extract_tables_pdfplumber(path: str) -> list[dict[str, Any]]:
                 try:
                     tables = page.extract_tables() or []
                     for tb in tables:
-                        norm = [[("" if c is None else str(c))
-                                 for c in row] for row in tb]
+                        norm = [[("" if c is None else str(c)) for c in row] for row in tb]
                         out.append({"page_no": i, "table": norm})
                 except Exception:
                     continue
@@ -99,7 +99,9 @@ def _extract_tables_pdfplumber(path: str) -> list[dict[str, Any]]:
     return out
 
 
-def _merge_results(base_doc: dict[str, Any], ocr_text: str | None, tables: list[dict[str, Any]]) -> dict[str, Any]:
+def _merge_results(
+    base_doc: dict[str, Any], ocr_text: str | None, tables: list[dict[str, Any]]
+) -> dict[str, Any]:
     result = dict(base_doc)
     if ocr_text and len(ocr_text.strip()) > len(result.get("text", "").strip()):
         result["text"] = ocr_text
@@ -138,7 +140,13 @@ class DoclingLoader:
     # ------------------------------------------------------------------
     # Public API
     # ------------------------------------------------------------------
-    def load(self, *args, source: str | None = None, content_type: str | None = None, force_ocr: bool = False) -> list[IngestedDocument]:
+    def load(
+        self,
+        *args,
+        source: str | None = None,
+        content_type: str | None = None,
+        force_ocr: bool = False,
+    ) -> list[IngestedDocument]:
         """Load a document and return a list of IngestedDocument.
 
         Supports two calling styles for backwards compatibility:
@@ -173,17 +181,21 @@ class DoclingLoader:
                     text = fh.read()
                 meta = {"loader": "docling", "mime_type": _detect_mime(p)}
                 meta.update(self.extra_meta)
-                ing = IngestedDocument(content=text or "", mime_type=_detect_mime(
-                    p), source=source or path, metadata=meta)
+                ing = IngestedDocument(
+                    content=text or "",
+                    mime_type=_detect_mime(p),
+                    source=source or path,
+                    metadata=meta,
+                )
                 return [ing]
             except Exception:
-                raise ValueError(
-                    f"DoclingLoader does not support content type: {content_type!r}")
+                raise ValueError(f"DoclingLoader does not support content type: {content_type!r}")
 
         meta = dict(parsed.get("metadata", {}))
         meta.update(self.extra_meta)
-        ing = IngestedDocument(content=text or "", mime_type=_detect_mime(
-            path), source=source or path, metadata=meta)
+        ing = IngestedDocument(
+            content=text or "", mime_type=_detect_mime(path), source=source or path, metadata=meta
+        )
         return [ing]
 
     # Individual helpers stay backwards-compatible with the functional API
@@ -213,6 +225,7 @@ class DoclingLoader:
         # Try to use python-docx to extract paragraphs as a simple markdown/plaintext
         try:
             import docx as _docx  # type: ignore
+
             with open(source, "rb") as handle:
                 # python-docx accepts a path, so write to a temp file
                 with tempfile.NamedTemporaryFile(suffix=".docx", delete=False) as tmp:
@@ -220,8 +233,7 @@ class DoclingLoader:
                     tmp_path = tmp.name
             try:
                 d = _docx.Document(tmp_path)
-                paragraphs = [p.text for p in d.paragraphs if (
-                    p.text or "").strip()]
+                paragraphs = [p.text for p in d.paragraphs if (p.text or "").strip()]
                 text_md = "\n\n".join(paragraphs)
             finally:
                 try:
@@ -248,6 +260,7 @@ class DoclingLoader:
 
 # Module-level helpers retained for compatibility with existing imports
 
+
 def load_pdf(
     path: str,
     *,
@@ -255,9 +268,10 @@ def load_pdf(
     table_backend: Callable[[str], list[dict[str, Any]]] | None = None,
     force_ocr: bool = False,
 ) -> dict[str, Any]:
-    loader = DoclingLoader(ocr_backend=ocr_backend,
-                           table_backend=table_backend)
-    return loader.load_pdf(source=path, force_ocr=force_ocr, ocr_backend=ocr_backend, table_backend=table_backend)
+    loader = DoclingLoader(ocr_backend=ocr_backend, table_backend=table_backend)
+    return loader.load_pdf(
+        source=path, force_ocr=force_ocr, ocr_backend=ocr_backend, table_backend=table_backend
+    )
 
 
 def load_docx(path: str) -> dict[str, Any]:

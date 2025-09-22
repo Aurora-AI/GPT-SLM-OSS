@@ -22,7 +22,9 @@ from aurora_platform.modules.crawler.util.observability import COUNTERS, METRICS
 from aurora_platform.modules.crawler.util.otel import start_span
 
 
-def _resolve_feature_flags(media_type: str, overrides: Mapping[str, Any] | None = None) -> Dict[str, Any]:
+def _resolve_feature_flags(
+    media_type: str, overrides: Mapping[str, Any] | None = None
+) -> Dict[str, Any]:
     flags: Dict[str, Any] = {
         "pipeline_version": os.getenv("AURORA_CRAWLER_PIPELINE_VERSION", "v2"),
         "legacy_media_types": {
@@ -64,7 +66,9 @@ def _build_record(request: LoaderRequest, flags: Dict[str, Any]) -> IngestionRec
             raw={"media_type": request.media_type},
         )
         normalized = to_markdown(request.content or "", meta)
-        debug.stage_timings_ms[PipelineStage.NORMALIZER.value] = (perf_counter() - norm_start) * 1000.0
+        debug.stage_timings_ms[PipelineStage.NORMALIZER.value] = (
+            perf_counter() - norm_start
+        ) * 1000.0
     inc("pipeline.normalizer")
 
     # Metadata enricher stage (adds policy + basic fields)
@@ -75,18 +79,25 @@ def _build_record(request: LoaderRequest, flags: Dict[str, Any]) -> IngestionRec
 
         policy = chunk_policies.for_source(request.media_type)
         enriched_meta["raw"].setdefault("chunk_policy", policy)
-        debug.stage_timings_ms[PipelineStage.METADATA.value] = (perf_counter() - meta_start) * 1000.0
+        debug.stage_timings_ms[PipelineStage.METADATA.value] = (
+            perf_counter() - meta_start
+        ) * 1000.0
     inc("pipeline.metadata")
 
     # Deduper stage (compute canonical id)
     with start_span("crawler.deduper"):
         dedupe_start = perf_counter()
         document_id = compute_id(normalized)
-        debug.stage_timings_ms[PipelineStage.DEDUPER.value] = (perf_counter() - dedupe_start) * 1000.0
+        debug.stage_timings_ms[PipelineStage.DEDUPER.value] = (
+            perf_counter() - dedupe_start
+        ) * 1000.0
     inc("pipeline.deduper")
 
     # Chunker stage
-    with start_span("crawler.chunker", {"policy_size": policy.get("size"), "policy_overlap": policy.get("overlap")}):
+    with start_span(
+        "crawler.chunker",
+        {"policy_size": policy.get("size"), "policy_overlap": policy.get("overlap")},
+    ):
         chunk_start = perf_counter()
         chunks_raw = split_markdown(
             normalized.markdown,
@@ -107,7 +118,9 @@ def _build_record(request: LoaderRequest, flags: Dict[str, Any]) -> IngestionRec
                 },
             )
             chunks.append(chunk)
-        debug.stage_timings_ms[PipelineStage.CHUNKER.value] = (perf_counter() - chunk_start) * 1000.0
+        debug.stage_timings_ms[PipelineStage.CHUNKER.value] = (
+            perf_counter() - chunk_start
+        ) * 1000.0
     inc("pipeline.chunker", len(chunks))
 
     # Sink stage is managed by callers (save_record); keep a placeholder timing
@@ -159,13 +172,17 @@ def run_ingestion(
     payload.setdefault("schema_version", record.schema_version)
     payload.setdefault("trace_id", record.trace_id)
     payload["_metrics"] = {
-        "timers": {key: (sum(values) / len(values)) if values else 0.0 for key, values in METRICS.items()},
+        "timers": {
+            key: (sum(values) / len(values)) if values else 0.0 for key, values in METRICS.items()
+        },
         "counters": dict(COUNTERS),
     }
     return payload
 
 
-def save_record(record: IngestionRecord | Dict[str, Any], out_dir: str = "artifacts/ingested") -> str:
+def save_record(
+    record: IngestionRecord | Dict[str, Any], out_dir: str = "artifacts/ingested"
+) -> str:
     os.makedirs(out_dir, exist_ok=True)
     payload: Dict[str, Any]
     if isinstance(record, IngestionRecord):

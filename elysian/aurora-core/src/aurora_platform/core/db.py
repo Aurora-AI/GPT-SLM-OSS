@@ -46,7 +46,9 @@ performance_kwargs = {
 if not _is_sqlite(db_url):
     engine_kwargs.update(performance_kwargs)
 
-engine = create_async_engine(db_url, echo=False, future=True, connect_args=connect_args, **engine_kwargs)
+engine = create_async_engine(
+    db_url, echo=False, future=True, connect_args=connect_args, **engine_kwargs
+)
 
 SessionLocal = async_sessionmaker(
     bind=engine,
@@ -71,7 +73,9 @@ def create_db_and_tables() -> None:
     try:
         from sqlalchemy import create_engine
 
-        sync_engine = create_engine("sqlite:///./test.db", connect_args={"check_same_thread": False})
+        sync_engine = create_engine(
+            "sqlite:///./test.db", connect_args={"check_same_thread": False}
+        )
         SQLModel.metadata.create_all(bind=sync_engine)
     except Exception:
         # best-effort: if creation fails in this env, do nothing

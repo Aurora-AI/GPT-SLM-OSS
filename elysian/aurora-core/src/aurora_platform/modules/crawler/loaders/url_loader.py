@@ -8,7 +8,9 @@ from ..types import LoadedDocument
 
 
 class URLLoader:
-    def load(self, *, source: str, content_type: str | None = None, timeout: float = 10.0) -> LoadedDocument:
+    def load(
+        self, *, source: str, content_type: str | None = None, timeout: float = 10.0
+    ) -> LoadedDocument:
         with httpx.Client(timeout=timeout) as client:
             r = client.get(source, follow_redirects=True)
             r.raise_for_status()
@@ -31,5 +33,9 @@ class URLLoader:
             # default: treat as HTML/text
             return {
                 "text": r.text,
-                "metadata": {"source": source, "content_type": ct or "text/html", "engine": "httpx"},
+                "metadata": {
+                    "source": source,
+                    "content_type": ct or "text/html",
+                    "engine": "httpx",
+                },
             }

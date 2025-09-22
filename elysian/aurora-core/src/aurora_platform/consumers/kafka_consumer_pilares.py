@@ -114,7 +114,10 @@ def send_to_dlq(p: Optional[Producer], msg, reason: str):
             topic=DLQ_TOPIC,
             key=msg.key(),
             value=json.dumps(
-                {"reason": reason, "payload": json.loads(msg.value().decode("utf-8")) if msg.value() else None}
+                {
+                    "reason": reason,
+                    "payload": json.loads(msg.value().decode("utf-8")) if msg.value() else None,
+                }
             ).encode("utf-8"),
             headers=[("dlq_reason", reason.encode("utf-8"))],
         )

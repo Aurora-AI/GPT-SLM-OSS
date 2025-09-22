@@ -37,3 +37,24 @@ else:
 
 
 __all__ = ["start_span"]
+
+
+def get_tracer(name: str = "aurora.crawler"):
+    """Return a tracer compatible object.
+
+    If OpenTelemetry is available, return the real tracer. Otherwise return a
+    lightweight no-op tracer exposing start_as_current_span as a context manager.
+    """
+    try:
+        from opentelemetry import trace  # type: ignore
+
+        return trace.get_tracer(name)
+    except Exception:
+
+        # no-op tracer that supports start_as_current_span
+        class _NoOpTracer:
+            @contextmanager
+            def start_as_current_span(self, *args, **kwargs):
+                yield
+
+        return _NoOpTracer()

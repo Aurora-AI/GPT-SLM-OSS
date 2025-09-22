@@ -23,6 +23,7 @@ from .models import Chunk
 
 try:
     from tiktoken import get_encoding  # optional, para divisão por tokens
+
     _enc = get_encoding("cl100k_base")
 except Exception:  # pragma: no cover
     _enc = None
@@ -101,19 +102,20 @@ def _split_text(text: str, max_tokens: int = 800, overlap_tokens: int = 80) -> L
     return chunks
 
 
-def _prepare_for_index(doc: IngestedDocument,
-                       max_tokens: int = 800,
-                       overlap_tokens: int = 80) -> List[Chunk]:
-    chunks = _split_text(doc.content, max_tokens=max_tokens,
-                         overlap_tokens=overlap_tokens)
+def _prepare_for_index(
+    doc: IngestedDocument, max_tokens: int = 800, overlap_tokens: int = 80
+) -> List[Chunk]:
+    chunks = _split_text(doc.content, max_tokens=max_tokens, overlap_tokens=overlap_tokens)
     out: List[Chunk] = []
     for i, c in enumerate(chunks):
         cid = str(uuid.uuid4())
         meta = dict(doc.metadata)
-        meta.update({
-            "chunk_index": i,
-            "total_chunks": len(chunks),
-        })
+        meta.update(
+            {
+                "chunk_index": i,
+                "total_chunks": len(chunks),
+            }
+        )
         out.append(
             Chunk(
                 id=cid,
@@ -127,11 +129,13 @@ def _prepare_for_index(doc: IngestedDocument,
     return out
 
 
-def run_pipeline(input_path_or_url: str,
-                 *,
-                 max_tokens: int = 800,
-                 overlap_tokens: int = 80,
-                 extra_meta: Optional[Dict[str, Any]] = None) -> List[Chunk]:
+def run_pipeline(
+    input_path_or_url: str,
+    *,
+    max_tokens: int = 800,
+    overlap_tokens: int = 80,
+    extra_meta: Optional[Dict[str, Any]] = None,
+) -> List[Chunk]:
     """
     Orquestra:
       1) download/normalização (Docling -> markdown)
@@ -141,21 +145,19 @@ def run_pipeline(input_path_or_url: str,
     local = _download_to_temp(input_path_or_url)
     loader = DoclingLoader(extra_meta=extra_meta or {"pipeline": "docling"})
     docs = loader.load(local, source=input_path_or_url)
-    assert len(
-        docs) == 1, "DoclingLoader deve retornar exatamente 1 documento markdown"
-    chunks = _prepare_for_index(
-        docs[0], max_tokens=max_tokens, overlap_tokens=overlap_tokens)
+    assert len(docs) == 1, "DoclingLoader deve retornar exatamente 1 documento markdown"
+    chunks = _prepare_for_index(docs[0], max_tokens=max_tokens, overlap_tokens=overlap_tokens)
     return chunks
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     p = argparse.ArgumentParser(
-        description="Pipeline Docling: URL/arquivo -> chunks markdown JSONL")
+        description="Pipeline Docling: URL/arquivo -> chunks markdown JSONL"
+    )
     p.add_argument("input", help="URL http(s)://, file:// ou caminho local")
     p.add_argument("--max-tokens", type=int, default=800)
     p.add_argument("--overlap-tokens", type=int, default=80)
-    p.add_argument("--out", default="-",
-                   help="Arquivo de saída (JSONL). '-' = stdout")
+    p.add_argument("--out", default="-", help="Arquivo de saída (JSONL). '-' = stdout")
 
     args = p.parse_args(argv)
 
@@ -234,14 +236,30 @@ def chunk_text(md: str, doc_id: str, max_chars: int = 1000) -> List[Chunk]:
         cur.append(w)
         if len(" ".join(cur)) > max_chars:
             txt = " ".join(cur)
-            chunks.append(Chunk(id=str(uuid.uuid4()), content=txt,
-                          order=order, doc_sha256=doc_id, source="", metadata={}))
+            chunks.append(
+                Chunk(
+                    id=str(uuid.uuid4()),
+                    content=txt,
+                    order=order,
+                    doc_sha256=doc_id,
+                    source="",
+                    metadata={},
+                )
+            )
             order += 1
             cur = []
     if cur:
         txt = " ".join(cur)
-        chunks.append(Chunk(id=str(uuid.uuid4()), content=txt,
-                      order=order, doc_sha256=doc_id, source="", metadata={}))
+        chunks.append(
+            Chunk(
+                id=str(uuid.uuid4()),
+                content=txt,
+                order=order,
+                doc_sha256=doc_id,
+                source="",
+                metadata={},
+            )
+        )
     return chunks
 
 
@@ -259,17 +277,26 @@ def embed_chunks(chunks: Iterable[Chunk]) -> List[List[float]]:
 _INDEX_DIR = os.environ.get("AURORA_INGEST_INDEX_DIR", "/tmp/aurora_ingest")
 
 
-def index_qdrant(chunks: Iterable[Chunk], vectors: List[List[float]], collection: str = "aurora_docs") -> None:
+def index_qdrant(
+    chunks: Iterable[Chunk], vectors: List[List[float]], collection: str = "aurora_docs"
+) -> None:
     os.makedirs(_INDEX_DIR, exist_ok=True)
     path = os.path.join(_INDEX_DIR, f"{collection}.jsonl")
     with open(path, "a", encoding="utf-8") as fh:
         for c, v in zip(chunks, vectors):
-            rec = {"id": c.id, "doc_id": c.doc_sha256,
-                   "order": c.order, "text": c.content, "vector": v}
+            rec = {
+                "id": c.id,
+                "doc_id": c.doc_sha256,
+                "order": c.order,
+                "text": c.content,
+                "vector": v,
+            }
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
-def run_pipeline_legacy(source_url: Optional[str] = None, file_b64: Optional[str] = None) -> Tuple[str, int]:
+def run_pipeline_legacy(
+    source_url: Optional[str] = None, file_b64: Optional[str] = None
+) -> Tuple[str, int]:
     """Legacy fallback pipeline kept for compatibility in this module.
 
     The newer pipeline used by the crawler is defined earlier and accepts
@@ -296,8 +323,7 @@ def run_pipeline_legacy(source_url: Optional[str] = None, file_b64: Optional[str
 # ---------------------------------------------------------------------------
 
 # Thresholds configuráveis (reuse env vars if present)
-_MIN_CHARS_PER_PAGE = int(
-    os.getenv("AURORA_DOC_QUAL_MIN_CHARS_PER_PAGE", "200"))
+_MIN_CHARS_PER_PAGE = int(os.getenv("AURORA_DOC_QUAL_MIN_CHARS_PER_PAGE", "200"))
 _MIN_TOTAL_CHARS = int(os.getenv("AURORA_DOC_QUAL_MIN_TOTAL", "500"))
 
 
@@ -387,12 +413,10 @@ def _try_docling_parse_pdf(path: str) -> Dict[str, Any]:
 
 
 def assess_quality(doc: Dict[str, Any]) -> DocQuality:
-    pages = doc.get("metadata", {}).get(
-        "page_count") or len(doc.get("pages") or [])
+    pages = doc.get("metadata", {}).get("page_count") or len(doc.get("pages") or [])
     total_chars = len(doc.get("text") or "")
     avg = float(total_chars) / float(pages or 1)
-    suspect = (avg < _MIN_CHARS_PER_PAGE) or (
-        total_chars < _MIN_TOTAL_CHARS and pages >= 2)
+    suspect = (avg < _MIN_CHARS_PER_PAGE) or (total_chars < _MIN_TOTAL_CHARS and pages >= 2)
     reason = []
     if avg < _MIN_CHARS_PER_PAGE:
         reason.append(f"avg_chars_pp<{_MIN_CHARS_PER_PAGE}")
@@ -461,7 +485,9 @@ def _derive_table_rows(text: str) -> List[List[str]]:
 
 
 @timed("docling.extract")
-def extract_with_docling(pdf_bytes: bytes, *, emit_assets: bool = True, emit_tables_csv: bool = True) -> Dict[str, Any]:
+def extract_with_docling(
+    pdf_bytes: bytes, *, emit_assets: bool = True, emit_tables_csv: bool = True
+) -> Dict[str, Any]:
     import tempfile
 
     detected = assert_safe_blob(pdf_bytes, {"application/pdf"})
@@ -498,8 +524,7 @@ def extract_with_docling(pdf_bytes: bytes, *, emit_assets: bool = True, emit_tab
 
     if emit_assets:
         name, path = save_asset(pdf_bytes, mime="application/pdf")
-        assets.append({"name": name, "path": path,
-                      "sha256": sha256_digest(pdf_bytes)})
+        assets.append({"name": name, "path": path, "sha256": sha256_digest(pdf_bytes)})
         inc("docling.assets")
 
     metadata = doc.get("metadata", {}).copy()
@@ -507,8 +532,7 @@ def extract_with_docling(pdf_bytes: bytes, *, emit_assets: bool = True, emit_tab
     if detected:
         metadata.setdefault("detected_mime", detected)
 
-    tables.sort(key=lambda t: (t.get("sha256"),
-                t.get("rows", 0), t.get("cols", 0)))
+    tables.sort(key=lambda t: (t.get("sha256"), t.get("rows", 0), t.get("cols", 0)))
     assets.sort(key=lambda a: a.get("sha256"))
 
     return {

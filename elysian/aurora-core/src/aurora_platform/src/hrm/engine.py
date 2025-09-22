@@ -29,7 +29,9 @@ def _load_orig_by_path() -> object:
     if not loader_path.exists():
         raise ImportError(f"Expected hrm_loader not found at: {loader_path}")
 
-    loader_spec = importlib.util.spec_from_file_location(f"{package_base}.hrm_loader", str(loader_path))
+    loader_spec = importlib.util.spec_from_file_location(
+        f"{package_base}.hrm_loader", str(loader_path)
+    )
     if loader_spec is None or loader_spec.loader is None:
         raise ImportError(f"Não foi possível obter spec/loader para {loader_path}")
     loader_mod = importlib.util.module_from_spec(loader_spec)

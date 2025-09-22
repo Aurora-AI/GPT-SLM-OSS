@@ -44,5 +44,7 @@ def require_permission(user_context: Optional[Dict[str, Any]], permission: str) 
         if role in role_permissions and permission in role_permissions[role]:
             return True
 
-    logger.warning(f"Acesso negado para usuário {user_context.get('user_id')} - permissão: {permission}")
+    logger.warning(
+        f"Acesso negado para usuário {user_context.get('user_id')} - permissão: {permission}"
+    )
     return False

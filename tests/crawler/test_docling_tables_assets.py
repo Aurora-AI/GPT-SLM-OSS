@@ -24,5 +24,7 @@ def test_pdf_tables_and_assets(tmp_path):
         assert set(asset.keys()) >= {"name", "path", "sha256"}
         assert Path(asset["path"]).exists()
 
-    expected = json.loads((FIXTURES / "tables-ocr.expected.tables.json").read_text(encoding="utf-8"))
+    expected = json.loads(
+        (FIXTURES / "tables-ocr.expected.tables.json").read_text(encoding="utf-8")
+    )
     assert len(result["tables"]) >= expected.get("min_tables", 1)

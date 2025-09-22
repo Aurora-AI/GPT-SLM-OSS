@@ -10,11 +10,11 @@ import pytest
 @pytest.fixture(scope="module")
 def sample_docx(tmp_path_factory):
     from docx import Document
+
     p = tmp_path_factory.mktemp("docx") / "sample.docx"
     d = Document()
     d.add_heading("Relatório Aurora", level=1)
-    d.add_paragraph(
-        "Este é um documento de teste para validação do DocxLoader.")
+    d.add_paragraph("Este é um documento de teste para validação do DocxLoader.")
     d.add_paragraph("Linha 2 — conteúdo adicional.")
     d.save(p)
     return p
@@ -22,6 +22,7 @@ def sample_docx(tmp_path_factory):
 
 def test_docx_loader_markitdown(sample_docx):
     from aurora_platform.modules.crawler.loaders.docx_loader import DocxLoader
+
     loader = DocxLoader(extra_meta={"testcase": "docx"})
     docs = loader.load(str(sample_docx))
     assert len(docs) == 1
@@ -39,13 +40,15 @@ def test_docling_pipeline_file_url(tmp_path):
         <body><h1>Crawler Cognitivo</h1><p>Teste de pipeline Docling.</p>
         <section><h2>Seção A</h2><p>Parágrafo A1</p><p>Parágrafo A2</p></section>
         </body></html>""",
-        encoding="utf-8"
+        encoding="utf-8",
     )
     url = f"file://{html}"
 
     from aurora_platform.ingest.docling_pipeline import run_pipeline
-    chunks = run_pipeline(url, max_tokens=120, overlap_tokens=20, extra_meta={
-                          "testcase": "docling"})
+
+    chunks = run_pipeline(
+        url, max_tokens=120, overlap_tokens=20, extra_meta={"testcase": "docling"}
+    )
     assert len(chunks) >= 1
     c0 = chunks[0]
     assert c0.metadata.get("loader") == "docling"

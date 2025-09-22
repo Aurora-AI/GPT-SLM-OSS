@@ -42,7 +42,7 @@ def test_docx_markdown_matches_golden(fixture):
         # Image embedded should be saved as asset (deduped by sha256 filename)
         assert document.assets, "expected at least one asset for document with embedded image"
         for asset in document.assets:
-            assert asset.name.endswith(('.png', '.jpg', '.jpeg', '.gif', '.bin'))
+            assert asset.name.endswith((".png", ".jpg", ".jpeg", ".gif", ".bin"))
             assert Path(asset.path).exists()
     else:
         # Simpler fixtures may not contain assets but metadata should exist

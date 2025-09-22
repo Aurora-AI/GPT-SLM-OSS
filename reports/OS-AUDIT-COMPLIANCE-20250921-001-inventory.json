@@ -1,0 +1,84 @@
+{
+  "generated_at": "2025-09-21T00:00:00Z",
+  "pyproject_files": [
+    "pyproject.toml",
+    "elysian/aurora-core/pyproject.toml"
+  ],
+  "poetry_lock_files": [
+    "poetry.lock",
+    "elysian/aurora-core/poetry.lock"
+  ],
+  "requirements_files_found": [
+    "(references found in Dockerfiles and scripts; no exhaustive per-path requirements.txt located by file search)"
+  ],
+  "setup_py_files": [],
+  "precommit_files": [
+    ".pre-commit-config.yaml",
+    "elysian/aurora-core/.pre-commit-config.yaml (referenced in patches)"
+  ],
+  "dockerfiles_and_scripts_referencing_requirements": [
+    {
+      "path": "services/core/Dockerfile",
+      "excerpt": "RUN if [ -f /tmp/deps/requirements.txt ]; then pip install -r /tmp/deps/requirements.txt; fi"
+    },
+    {
+      "path": ".devcontainer/init.sh",
+      "excerpt": "python -m pip install -r requirements.txt"
+    },
+    {
+      "path": ".vscode/tasks.json",
+      "excerpt": "pip install -r requirements.txt"
+    },
+    {
+      "path": ".github/workflows/ci-crawler.yml",
+      "excerpt": "pip install -r requirements.txt"
+    },
+    {
+      "path": ".github/workflows/neo4j-pillars-check.yml",
+      "excerpt": "pip install -r requirements.txt"
+    },
+    {
+      "path": "elysian/aurora-platform/scripts/run_memory_smoke.sh",
+      "excerpt": "pip install -r requirements.txt"
+    },
+    {
+      "path": "Makefile",
+      "excerpt": "pip install -r requirements.txt"
+    }
+  ],
+  "legacy_src_import_usages_sample": [
+    {
+      "path": "tests/router/test_allow_list.py",
+      "excerpt": "from aurora_platform.src.router.router_service import ( _allowed_module, _dispatch_internal_python, load_registry )"
+    },
+    {
+      "path": "tests/security/test_path_traversal_protection.py",
+      "excerpt": "from aurora_platform.src.hrm.engine import _validate_rules_path as engine_validate_path"
+    },
+    {
+      "path": "tests/conftest.py",
+      "excerpt": "from aurora_platform.src import router as _router_pkg"
+    },
+    {
+      "path": "patches/0001-chore-arc-apply-hardening-script-changes.patch",
+      "excerpt": "from aurora_platform.src.router.router_service import ( ... )"
+    }
+  ],
+  "quality_config_artifacts": [
+    "poetry.lock (dev deps list contains flake8, mypy, pytest, ruff, black)",
+    "references to .pre-commit-config.yaml in patches and docs"
+  ],
+  "notes": {
+    "critical_risks": [
+      "Dockerfiles and build scripts installing from requirements.txt instead of using Poetry (risk of environment divergence)",
+      "Multiple pyproject/poetry.lock instances (root and elysian/aurora-core) - needs alignment policy",
+      "Numerous legacy imports (src/aurora_platform) requiring shims - increases maintenance debt"
+    ],
+    "recommendations": [
+      "Prioritize changing Dockerfiles/build scripts to use Poetry or to pin requirements generated from Poetry (compatibility layer)",
+      "Perform pilot migration of a small package (aurora_toolbelt) to validate per-package pyproject + CI changes",
+      "Schedule removal of temporary shims once import topology is consolidated and tests updated"
+    ]
+  }
+}
+''

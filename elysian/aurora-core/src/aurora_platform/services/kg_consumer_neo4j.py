@@ -38,7 +38,11 @@ def handle_entity(msg):
     v = json.loads(msg.value()) if isinstance(msg.value(), str) else msg.value()
     graph.run(
         MERGE_ENTITY,
-        **{"entity_id": v["entity_id"], "entity_type": v["entity_type"], "properties": v.get("properties", {})},
+        **{
+            "entity_id": v["entity_id"],
+            "entity_type": v["entity_type"],
+            "properties": v.get("properties", {}),
+        },
     )
     print(f"Entity upserted: {v['entity_id']}")
 

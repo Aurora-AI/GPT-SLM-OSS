@@ -18,10 +18,9 @@ jobs:
           python-version: '3.11'
 
       - name: Install deps
-        run: |
-          python -m pip install --upgrade pip
-          pip install -q -r requirements.txt || true
-          pip install -q pytest python-docx
+        uses: ./.github/actions/python-install
+        with:
+          with-dev: true
 
       - name: Export API env
         run: |

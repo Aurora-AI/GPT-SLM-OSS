@@ -1,0 +1,64 @@
+From 4084e51300ce31ff67dd6fb9d3fdfe3ed11b03c4 Mon Sep 17 00:00:00 2001
+From: Rodrigo Cesar Winhaski <rodrigo@auroracrm.com.br>
+Date: Tue, 16 Sep 2025 21:10:32 +0000
+Subject: [PATCH 2/6] chore(arc): add compatibility shim for
+ aurora_platform.src imports (format)
+
+---
+ src/aurora_platform/src/__init__.py | 44 +++++++++++++++++++++++++++++
+ 1 file changed, 44 insertions(+)
+ create mode 100644 src/aurora_platform/src/__init__.py
+
+diff --git a/src/aurora_platform/src/__init__.py b/src/aurora_platform/src/__init__.py
+new file mode 100644
+index 00000000..f6ca7261
+--- /dev/null
++++ b/src/aurora_platform/src/__init__.py
+@@ -0,0 +1,44 @@
++"""Compatibility shim for imports like ``aurora_platform.src.router``.
++
++This file lives at ``src/aurora_platform/src/__init__.py`` so that when the
++repository is checked out (and the project root is on sys.path) imports such as
++``aurora_platform.src.router.router_service`` resolve to the implementation
++located under the legacy folder ``aurora-platform/src/`` (or alternatives).
++
++This is a minimal, defensive shim intended to remain until the codebase is
++fully normalized to a single layout.
++"""
++
++from __future__ import annotations
++
++from pathlib import Path
++import sys
++
++# Compute repository root from this file's location. Path structure is expected:
++#   <repo>/src/aurora_platform/src/__init__.py
++# parents: [0]=.../src, [1]=.../aurora_platform, [2]=.../src, [3]=<repo>
++_here = Path(__file__).resolve()
++try:
++    _repo_root = _here.parents[3]
++except IndexError:
++    _repo_root = _here.parents[len(_here.parents) - 1]
++
++# Ensure repo root is on sys.path so imports that rely on it can succeed.
++if str(_repo_root) not in sys.path:
++    sys.path.insert(0, str(_repo_root))
++
++# Candidate implementation locations to expose as `aurora_platform.src`.
++_candidates = [
++    _repo_root / "aurora-platform" / "src",
++    _repo_root / "aurora_platform" / "src",
++    _repo_root / "src",
++]
++
++# Add existing candidate paths to this package's __path__ so subpackages are
++# resolved from the implementation location.
++for _p in _candidates:
++    if _p.exists() and str(_p) not in __path__:  # type: ignore[name-defined]
++        __path__.insert(0, str(_p))  # type: ignore[name-defined]
++
++# done - keep __all__ minimal
++__all__ = []
+-- 
+2.50.1
+

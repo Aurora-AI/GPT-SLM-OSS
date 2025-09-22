@@ -56,7 +56,9 @@ def persist_markdown(
     try:
         _write_if_missing(md_path, payload)
         if not meta_path.exists():
-            meta_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
+            meta_path.write_text(
+                json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
         C_SINK.labels(dest="cas", result="ok").inc()
     except Exception:
         C_SINK.labels(dest="cas", result="error").inc()
@@ -75,7 +77,9 @@ def persist_markdown(
     return digest
 
 
-def _upload_s3(md_path: pathlib.Path, meta_path: pathlib.Path, digest: str, options: PersistOptions) -> None:
+def _upload_s3(
+    md_path: pathlib.Path, meta_path: pathlib.Path, digest: str, options: PersistOptions
+) -> None:
     try:
         import boto3  # type: ignore
     except Exception:  # pragma: no cover - boto3 optional

@@ -28,3 +28,25 @@ def _ensure_provider() -> None:
 def get_tracer(name: str = "aurora.crawler"):
     _ensure_provider()
     return trace.get_tracer(name)
+
+
+class _NoopSpan:
+    def __enter__(self):
+        return None
+
+    def __exit__(self, exc_type, exc, tb):
+        return False
+
+
+def start_span(name: str = "unnamed"):
+    """Context manager compatible helper used by pipeline code during tests.
+
+    This is intentionally lightweight and uses the real tracer when available,
+    otherwise falls back to a no-op context manager to avoid heavy runtime
+    dependencies in collection.
+    """
+    try:
+        tracer = get_tracer()
+        return tracer.start_as_current_span(name)
+    except Exception:
+        return _NoopSpan()

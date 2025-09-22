@@ -2,6 +2,7 @@
 This is a tiny implementation that converts a docx path into a simple markdown string
 for local unit testing. In production, install the real package.
 """
+
 from __future__ import annotations
 
 

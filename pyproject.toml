@@ -9,13 +9,12 @@ description = "Plataforma unificada para os serviços Aurora."
 authors = ["Equipe Aurora <dev@aurora.ai>"]
 readme = "README.md"
 packages = [
-	{ include = "aurora_platform", from = "src" },
-	{ include = "aurora", from = "src" },
+	{ include = "aurora", from = "libs" },
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["libs", "apps/platform-service"]
 
 [tool.poetry.dependencies]
 python = ">=3.11,<4.0"
@@ -59,6 +58,11 @@ pypdf = {version = "*", optional = true}
 pytesseract = {version = "*", optional = true}
 pdf2image = {version = "*", optional = true}
 mammoth = {version = "*", optional = true}
+faker = "^37.8.0"
+pyyaml = "^6.0.2"
+beautifulsoup4 = "^4.13.5"
+pandas = "^2.3.2"
+confluent-kafka = "^2.11.1"
 
 [tool.poetry.extras]
 rag = ["sentence-transformers"]
@@ -90,6 +94,14 @@ mypy = ">=1.8"
 stubPath = "elysian/aurora-platform/typings"
 extraPaths = ["elysian/aurora-core/src"]
 diagnosticSeverityOverrides = { "reportMissingModuleSource" = "none" }
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_any_unimported = true
+no_implicit_optional = true
 
 [tool.ruff]
 line-length = 100

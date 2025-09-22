@@ -7,9 +7,9 @@ from typing import Any
 try:  # pragma: no cover - optional dependency wiring
     from fastapi import APIRouter, Response  # type: ignore
     from prometheus_client import (  # type: ignore
+        CONTENT_TYPE_LATEST,
         Counter,
         Histogram,
-        CONTENT_TYPE_LATEST,
         generate_latest,
     )
 except Exception:  # pragma: no cover - fall back to no-op stubs
@@ -39,7 +39,8 @@ except Exception:  # pragma: no cover - fall back to no-op stubs
 else:
     router = APIRouter()
     _COUNTER = Counter("crawler_counter", "Crawler counters", ["name"])
-    _HIST = Histogram("crawler_stage_duration_ms", "Stage duration in ms", ["stage"])
+    _HIST = Histogram("crawler_stage_duration_ms",
+                      "Stage duration in ms", ["stage"])
 
     @router.get("/metrics")
     def metrics_endpoint() -> Response:
@@ -52,4 +53,19 @@ else:
         _COUNTER.labels(name=name).inc(n)
 
 
-__all__ = ["router", "observe_stage", "inc"]
+# Backwards-compatible alias expected by some modules
+# C_SINK is a Counter used for sink-related metrics
+C_SINK = _COUNTER
+
+__all__ = ["router", "observe_stage", "inc", "C_SINK"]
+
+# Backwards-compatible metric aliases expected by older modules
+try:
+    # use the same underlying metrics where appropriate
+    C_ERRORS = _COUNTER
+    C_PAGES = _COUNTER
+    G_INFLIGHT = _COUNTER
+    H_EXTRACT = _HIST
+    __all__.extend(["C_ERRORS", "C_PAGES", "G_INFLIGHT", "H_EXTRACT"])
+except Exception:
+    pass

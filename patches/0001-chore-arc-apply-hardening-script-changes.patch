@@ -1,0 +1,705 @@
+From 40a3d240c28b3326761ee07e9052ca70068cb740 Mon Sep 17 00:00:00 2001
+From: Rodrigo Cesar Winhaski <rodrigo@auroracrm.com.br>
+Date: Tue, 16 Sep 2025 21:00:52 +0000
+Subject: [PATCH 1/6] chore(arc): apply hardening script changes
+
+---
+ aurora-core/scripts/list_models.py                     |  3 ++-
+ aurora-core/services/rag_rest.py                       | 10 +++++-----
+ aurora-core/src/aurora_platform/api/health_router.py   |  3 ++-
+ aurora-core/src/aurora_platform/api/kg_endpoints.py    |  3 ++-
+ .../src/aurora_platform/api/kg_endpoints_pilares.py    |  3 ++-
+ .../src/aurora_platform/api/routers/etp_router.py      |  3 ++-
+ .../aurora_platform/api/v1/endpoints/auth_router.py    |  5 +++--
+ .../aurora_platform/api/v1/endpoints/browser_router.py |  5 +++--
+ .../src/aurora_platform/api/v1/endpoints/etp_router.py |  3 ++-
+ .../api/v1/endpoints/ingestion_router.py               |  3 ++-
+ .../api/v1/endpoints/two_factor_router.py              |  5 +++--
+ .../aurora_platform/api/v1/endpoints/users_router.py   |  3 ++-
+ aurora-core/src/aurora_platform/api/v1/etp_router.py   |  5 +++--
+ aurora-core/src/aurora_platform/api/v1/hub/router.py   |  3 ++-
+ .../aurora_platform/clients/adapters/redis_adapter.py  |  1 +
+ .../consumers/kafka_consumer_pilares.py                |  7 ++++---
+ .../src/aurora_platform/consumers/kg_consumer.py       |  7 ++++---
+ .../aurora_platform/core/tests/test_cortex_logger.py   |  1 +
+ aurora-core/src/aurora_platform/dependencies.py        |  3 ++-
+ .../src/aurora_platform/models/pilar_antropologia.py   |  3 ++-
+ .../src/aurora_platform/models/pilar_estatistica.py    |  3 ++-
+ .../src/aurora_platform/models/pilar_psicologia.py     |  3 ++-
+ aurora-core/src/aurora_platform/models/pilar_vendas.py |  3 ++-
+ .../src/aurora_platform/routers/cliente_router.py      |  3 ++-
+ .../src/aurora_platform/services/auth_service.py       |  3 ++-
+ aurora-core/tests/conftest.py                          |  3 ++-
+ .../tests/services/test_vertex_ai_adapter_smoke.py     |  1 +
+ aurora-core/tests/test_auth.py                         |  3 ++-
+ .../tests/test_youtube_transcript_extraction.py        |  1 +
+ aurora-core/tests/unit/test_gemini_adapter.py          |  3 ++-
+ aurora-core/tests/unit/test_llm_phi3_adapter.py        |  1 +
+ .../tests/smoke/test_hybrid_pdf_loader_smoke.py        |  1 +
+ aurora-platform/tests/test_decision_invoke.py          |  1 +
+ aurora-platform/tests/test_hrm_invoke.py               |  1 +
+ aurora-platform/tests/test_router_invoke.py            |  1 +
+ tests/crawler/test_e2e_docx.py                         |  1 +
+ tests/crawler/test_e2e_pdf.py                          |  1 +
+ tests/crawler/test_fallback_without_extras.py          |  1 +
+ tests/ingest/test_ingest_api.py                        |  3 ++-
+ tests/modules/crawler/test_smoke_dry_run_meta.py       |  1 +
+ tests/router/test_allow_list.py                        |  3 ++-
+ tests/security/test_authorization.py                   |  1 +
+ tests/security/test_path_traversal_protection.py       |  1 +
+ tests/services/test_vertex_ai_adapter_unit.py          |  1 +
+ 44 files changed, 83 insertions(+), 40 deletions(-)
+
+diff --git a/aurora-core/scripts/list_models.py b/aurora-core/scripts/list_models.py
+index 55c496f3..ce6070ea 100644
+--- a/aurora-core/scripts/list_models.py
++++ b/aurora-core/scripts/list_models.py
+@@ -1,8 +1,9 @@
+ # list_models.py
+ import vertexai
+-from aurora_platform.core.config import settings
+ from vertexai.generative_models import GenerativeModel
+ 
++from aurora_platform.core.config import settings
++
+ print("--- Listando modelos disponíveis no Vertex AI ---")
+ try:
+     # Inicializa usando as credenciais e projeto do arquivo de configuração
+diff --git a/aurora-core/services/rag_rest.py b/aurora-core/services/rag_rest.py
+index 1dc32f2c..2cd95364 100644
+--- a/aurora-core/services/rag_rest.py
++++ b/aurora-core/services/rag_rest.py
+@@ -7,17 +7,17 @@ import os
+ import uuid
+ from typing import List, Optional
+ 
+-# Local application
+-from aurora_platform.modules.rag.indexer.qdrant_indexer import QdrantIndexer
+-from aurora_platform.modules.rag.search.hybrid import Hit, HybridSearchService
+-from aurora_platform.modules.rag.search.reranker import CrossEncoderReranker
+-
+ # Third-party
+ from fastapi import Depends, FastAPI, Form, Header, HTTPException
+ from fastapi.responses import PlainTextResponse
+ from prometheus_fastapi_instrumentator import Instrumentator
+ from pydantic import BaseModel
+ 
++# Local application
++from aurora_platform.modules.rag.indexer.qdrant_indexer import QdrantIndexer
++from aurora_platform.modules.rag.search.hybrid import Hit, HybridSearchService
++from aurora_platform.modules.rag.search.reranker import CrossEncoderReranker
++
+ log = logging.getLogger("rag-api")
+ app = FastAPI(title="Aurora RAG API", version="1.0")
+ 
+diff --git a/aurora-core/src/aurora_platform/api/health_router.py b/aurora-core/src/aurora_platform/api/health_router.py
+index 74ac8ff9..d4ffffb5 100644
+--- a/aurora-core/src/aurora_platform/api/health_router.py
++++ b/aurora-core/src/aurora_platform/api/health_router.py
+@@ -1,6 +1,7 @@
++from fastapi import APIRouter, BackgroundTasks, Depends
++
+ from aurora_platform.dependencies import get_kb_service
+ from aurora_platform.services.knowledge_service import KnowledgeBaseService
+-from fastapi import APIRouter, BackgroundTasks, Depends
+ 
+ router = APIRouter()
+ 
+diff --git a/aurora-core/src/aurora_platform/api/kg_endpoints.py b/aurora-core/src/aurora_platform/api/kg_endpoints.py
+index 4d275a75..91453209 100644
+--- a/aurora-core/src/aurora_platform/api/kg_endpoints.py
++++ b/aurora-core/src/aurora_platform/api/kg_endpoints.py
+@@ -1,6 +1,7 @@
+-from aurora_platform.api import kg_endpoints_pilares
+ from fastapi import FastAPI
+ 
++from aurora_platform.api import kg_endpoints_pilares
++
+ app = FastAPI(title="Aurora KG API")
+ 
+ # Endpoints raiz
+diff --git a/aurora-core/src/aurora_platform/api/kg_endpoints_pilares.py b/aurora-core/src/aurora_platform/api/kg_endpoints_pilares.py
+index 18b7adee..1b9af548 100644
+--- a/aurora-core/src/aurora_platform/api/kg_endpoints_pilares.py
++++ b/aurora-core/src/aurora_platform/api/kg_endpoints_pilares.py
+@@ -1,9 +1,10 @@
++from fastapi import APIRouter, HTTPException
++
+ from aurora_platform.core.db_legacy import SessionLocal
+ from aurora_platform.models.pilar_antropologia import PilarAntropologia
+ from aurora_platform.models.pilar_estatistica import PilarEstatistica
+ from aurora_platform.models.pilar_psicologia import PilarPsicologia
+ from aurora_platform.models.pilar_vendas import PilarVendas
+-from fastapi import APIRouter, HTTPException
+ 
+ router = APIRouter(prefix="/pilares", tags=["pilares"])
+ 
+diff --git a/aurora-core/src/aurora_platform/api/routers/etp_router.py b/aurora-core/src/aurora_platform/api/routers/etp_router.py
+index bfbc2c2a..c0504b2b 100644
+--- a/aurora-core/src/aurora_platform/api/routers/etp_router.py
++++ b/aurora-core/src/aurora_platform/api/routers/etp_router.py
+@@ -1,10 +1,11 @@
+ # src/aurora_platform/api/routers/etp_router.py
+ 
++from fastapi import APIRouter, Depends, HTTPException, Request, status
++
+ from aurora_platform.core.security import get_current_user
+ from aurora_platform.schemas.etp_schemas import ETPRequest, ETPResponse, ETPStatus
+ from aurora_platform.services.etp_generator_service import ETPGeneratorService
+ from aurora_platform.services.knowledge_service import KnowledgeBaseService
+-from fastapi import APIRouter, Depends, HTTPException, Request, status
+ 
+ router = APIRouter()
+ 
+diff --git a/aurora-core/src/aurora_platform/api/v1/endpoints/auth_router.py b/aurora-core/src/aurora_platform/api/v1/endpoints/auth_router.py
+index 175c6f68..3460303a 100644
+--- a/aurora-core/src/aurora_platform/api/v1/endpoints/auth_router.py
++++ b/aurora-core/src/aurora_platform/api/v1/endpoints/auth_router.py
+@@ -1,11 +1,12 @@
+ # src/aurora_platform/api/v1/endpoints/auth_router.py
++from fastapi import APIRouter, Depends, HTTPException, status
++from fastapi.security import OAuth2PasswordRequestForm
++
+ from aurora_platform.services.auth_service import (
+     authenticate_user,
+     create_access_token,
+     create_refresh_token,
+ )
+-from fastapi import APIRouter, Depends, HTTPException, status
+-from fastapi.security import OAuth2PasswordRequestForm
+ 
+ router = APIRouter(prefix="/auth", tags=["authentication"])
+ 
+diff --git a/aurora-core/src/aurora_platform/api/v1/endpoints/browser_router.py b/aurora-core/src/aurora_platform/api/v1/endpoints/browser_router.py
+index 5880e518..fb7797c3 100644
+--- a/aurora-core/src/aurora_platform/api/v1/endpoints/browser_router.py
++++ b/aurora-core/src/aurora_platform/api/v1/endpoints/browser_router.py
+@@ -1,8 +1,9 @@
+-from aurora_platform.schemas.browser_schemas import SummarizeURLRequest
+-from aurora_platform.services.browser_engine import BrowserEngine
+ from fastapi import APIRouter, HTTPException
+ from fastapi.responses import JSONResponse
+ 
++from aurora_platform.schemas.browser_schemas import SummarizeURLRequest
++from aurora_platform.services.browser_engine import BrowserEngine
++
+ router = APIRouter(prefix="/browser", tags=["Browser Engine"])
+ 
+ 
+diff --git a/aurora-core/src/aurora_platform/api/v1/endpoints/etp_router.py b/aurora-core/src/aurora_platform/api/v1/endpoints/etp_router.py
+index 5a973339..451b9faf 100644
+--- a/aurora-core/src/aurora_platform/api/v1/endpoints/etp_router.py
++++ b/aurora-core/src/aurora_platform/api/v1/endpoints/etp_router.py
+@@ -1,6 +1,7 @@
+-from aurora_platform.services.etp_service import ETPGeneratorService
+ from fastapi import APIRouter
+ 
++from aurora_platform.services.etp_service import ETPGeneratorService
++
+ # Adicione os schemas Pydantic necessários aqui, ex: from aurora_platform.schemas.etp_schemas import ETPRequest
+ 
+ router = APIRouter()
+diff --git a/aurora-core/src/aurora_platform/api/v1/endpoints/ingestion_router.py b/aurora-core/src/aurora_platform/api/v1/endpoints/ingestion_router.py
+index 1f9a076a..84922f42 100644
+--- a/aurora-core/src/aurora_platform/api/v1/endpoints/ingestion_router.py
++++ b/aurora-core/src/aurora_platform/api/v1/endpoints/ingestion_router.py
+@@ -2,10 +2,11 @@
+ 
+ from typing import Any, Dict, Optional
+ 
+-from aurora_platform.modules.rag.orchestrator import AuroraIngestionOrchestrator
+ from fastapi import APIRouter, HTTPException, status
+ from pydantic import BaseModel, Field, validator
+ 
++from aurora_platform.modules.rag.orchestrator import AuroraIngestionOrchestrator
++
+ router = APIRouter(prefix="/ingest", tags=["ingestion"])
+ 
+ 
+diff --git a/aurora-core/src/aurora_platform/api/v1/endpoints/two_factor_router.py b/aurora-core/src/aurora_platform/api/v1/endpoints/two_factor_router.py
+index 7424d5b9..74b0079c 100644
+--- a/aurora-core/src/aurora_platform/api/v1/endpoints/two_factor_router.py
++++ b/aurora-core/src/aurora_platform/api/v1/endpoints/two_factor_router.py
+@@ -1,3 +1,6 @@
++from fastapi import APIRouter, Depends, HTTPException, status
++from sqlmodel import Session
++
+ from aurora_platform.core.security import get_current_user
+ from aurora_platform.core.two_factor import (
+     generate_2fa_secret,
+@@ -6,8 +9,6 @@ from aurora_platform.core.two_factor import (
+ )
+ from aurora_platform.db.database import get_session
+ from aurora_platform.db.models.user_model import User
+-from fastapi import APIRouter, Depends, HTTPException, status
+-from sqlmodel import Session
+ 
+ router = APIRouter()
+ 
+diff --git a/aurora-core/src/aurora_platform/api/v1/endpoints/users_router.py b/aurora-core/src/aurora_platform/api/v1/endpoints/users_router.py
+index faad1002..635dbd10 100644
+--- a/aurora-core/src/aurora_platform/api/v1/endpoints/users_router.py
++++ b/aurora-core/src/aurora_platform/api/v1/endpoints/users_router.py
+@@ -2,9 +2,10 @@
+ 
+ # --- CORREÇÃO ---
+ # Removido o prefixo 'src.' das importações para seguir o padrão do projeto.
+-from aurora_platform.core.security import get_current_user
+ from fastapi import APIRouter, Depends
+ 
++from aurora_platform.core.security import get_current_user
++
+ router = APIRouter()
+ 
+ 
+diff --git a/aurora-core/src/aurora_platform/api/v1/etp_router.py b/aurora-core/src/aurora_platform/api/v1/etp_router.py
+index d0155a95..87dc1631 100644
+--- a/aurora-core/src/aurora_platform/api/v1/etp_router.py
++++ b/aurora-core/src/aurora_platform/api/v1/etp_router.py
+@@ -1,11 +1,12 @@
+ """Router para geração de ETP."""
+ 
++from fastapi import APIRouter, HTTPException
++from fastapi.responses import PlainTextResponse
++
+ from aurora_platform.services.etp_generator_service import (
+     ETPGeneratorService,
+     ETPRequest,
+ )
+-from fastapi import APIRouter, HTTPException
+-from fastapi.responses import PlainTextResponse
+ 
+ router = APIRouter(prefix="/etp", tags=["ETP Generator"])
+ 
+diff --git a/aurora-core/src/aurora_platform/api/v1/hub/router.py b/aurora-core/src/aurora_platform/api/v1/hub/router.py
+index 58d960ec..9d1a30e2 100644
+--- a/aurora-core/src/aurora_platform/api/v1/hub/router.py
++++ b/aurora-core/src/aurora_platform/api/v1/hub/router.py
+@@ -1,6 +1,7 @@
+-from aurora_platform.services.knowledge_service import KnowledgeBaseService
+ from fastapi import APIRouter, HTTPException, status
+ 
++from aurora_platform.services.knowledge_service import KnowledgeBaseService
++
+ from .rule_based_router import RuleBasedRouter
+ from .schemas import HubRequest, HubResponse
+ 
+diff --git a/aurora-core/src/aurora_platform/clients/adapters/redis_adapter.py b/aurora-core/src/aurora_platform/clients/adapters/redis_adapter.py
+index cdc6adde..990a9e84 100644
+--- a/aurora-core/src/aurora_platform/clients/adapters/redis_adapter.py
++++ b/aurora-core/src/aurora_platform/clients/adapters/redis_adapter.py
+@@ -1,4 +1,5 @@
+ import redis
++
+ from aurora_platform.core.config import settings
+ 
+ redis_client = redis.Redis(
+diff --git a/aurora-core/src/aurora_platform/consumers/kafka_consumer_pilares.py b/aurora-core/src/aurora_platform/consumers/kafka_consumer_pilares.py
+index c18f2a71..224f28d6 100644
+--- a/aurora-core/src/aurora_platform/consumers/kafka_consumer_pilares.py
++++ b/aurora-core/src/aurora_platform/consumers/kafka_consumer_pilares.py
+@@ -3,13 +3,14 @@ import os
+ import time
+ from typing import Any, Dict, Optional
+ 
+-# DB sync helper
+-from aurora_platform.core.db_legacy import SessionLocal
+-from aurora_platform.models import PilarAntropologia, PilarEstatistica, PilarPsicologia, PilarVendas
+ from confluent_kafka import Consumer, KafkaError, Producer
+ from sqlalchemy.exc import IntegrityError
+ from sqlalchemy.orm import Session
+ 
++# DB sync helper
++from aurora_platform.core.db_legacy import SessionLocal
++from aurora_platform.models import PilarAntropologia, PilarEstatistica, PilarPsicologia, PilarVendas
++
+ # ========= helpers =========
+ 
+ TOPIC = os.getenv("KAFKA_TOPIC_PILARES", "pilares.upsert")
+diff --git a/aurora-core/src/aurora_platform/consumers/kg_consumer.py b/aurora-core/src/aurora_platform/consumers/kg_consumer.py
+index 12bfbf0f..3d71672c 100644
+--- a/aurora-core/src/aurora_platform/consumers/kg_consumer.py
++++ b/aurora-core/src/aurora_platform/consumers/kg_consumer.py
+@@ -5,6 +5,10 @@ import sys
+ import time
+ from typing import Dict, List, Optional
+ 
++from confluent_kafka import Consumer, KafkaException
++from sqlalchemy import create_engine
++from sqlalchemy.orm import sessionmaker
++
+ from aurora_platform.consumers.config import (
+     BATCH_SIZE,
+     DATABASE_URL,
+@@ -18,9 +22,6 @@ from aurora_platform.consumers.config import (
+     POLL_TIMEOUT_S,
+ )
+ from aurora_platform.db.repo_pilares import upsert_pilar_basico
+-from confluent_kafka import Consumer, KafkaException
+-from sqlalchemy import create_engine
+-from sqlalchemy.orm import sessionmaker
+ 
+ # --- Flags de operação ---
+ SKIP_NEO4J = os.getenv("SKIP_NEO4J", "false").lower() in {"1", "true", "yes"}
+diff --git a/aurora-core/src/aurora_platform/core/tests/test_cortex_logger.py b/aurora-core/src/aurora_platform/core/tests/test_cortex_logger.py
+index 628cdcfd..52da6a7e 100644
+--- a/aurora-core/src/aurora_platform/core/tests/test_cortex_logger.py
++++ b/aurora-core/src/aurora_platform/core/tests/test_cortex_logger.py
+@@ -4,6 +4,7 @@ import tempfile
+ from pathlib import Path
+ 
+ import pytest
++
+ from backend.app.core.cortex_logger import ensure_table, log_execution
+ 
+ 
+diff --git a/aurora-core/src/aurora_platform/dependencies.py b/aurora-core/src/aurora_platform/dependencies.py
+index 391deb5c..4585b782 100644
+--- a/aurora-core/src/aurora_platform/dependencies.py
++++ b/aurora-core/src/aurora_platform/dependencies.py
+@@ -1,7 +1,8 @@
+ # src/aurora_platform/dependencies.py
+-from aurora_platform.services.knowledge_service import KnowledgeBaseService
+ from fastapi import Request
+ 
++from aurora_platform.services.knowledge_service import KnowledgeBaseService
++
+ 
+ def get_kb_service(request: Request) -> KnowledgeBaseService:
+     return request.app.state.kb_service
+diff --git a/aurora-core/src/aurora_platform/models/pilar_antropologia.py b/aurora-core/src/aurora_platform/models/pilar_antropologia.py
+index 5e9b8ece..b6c376d3 100644
+--- a/aurora-core/src/aurora_platform/models/pilar_antropologia.py
++++ b/aurora-core/src/aurora_platform/models/pilar_antropologia.py
+@@ -2,10 +2,11 @@ from __future__ import annotations
+ 
+ from typing import Any, Dict, Optional
+ 
+-from aurora_platform.core.db_legacy import Base
+ from sqlalchemy import JSON, Integer, String, Text
+ from sqlalchemy.orm import Mapped, mapped_column
+ 
++from aurora_platform.core.db_legacy import Base
++
+ 
+ class PilarAntropologia(Base):
+     __tablename__ = "pilar_antropologia"
+diff --git a/aurora-core/src/aurora_platform/models/pilar_estatistica.py b/aurora-core/src/aurora_platform/models/pilar_estatistica.py
+index 06ccc56e..f3f38456 100644
+--- a/aurora-core/src/aurora_platform/models/pilar_estatistica.py
++++ b/aurora-core/src/aurora_platform/models/pilar_estatistica.py
+@@ -2,10 +2,11 @@ from __future__ import annotations
+ 
+ from typing import Any, Dict, Optional
+ 
+-from aurora_platform.core.db_legacy import Base
+ from sqlalchemy import JSON, Integer, String, Text
+ from sqlalchemy.orm import Mapped, mapped_column
+ 
++from aurora_platform.core.db_legacy import Base
++
+ 
+ class PilarEstatistica(Base):
+     __tablename__ = "pilar_estatistica"
+diff --git a/aurora-core/src/aurora_platform/models/pilar_psicologia.py b/aurora-core/src/aurora_platform/models/pilar_psicologia.py
+index 41c701af..637e9342 100644
+--- a/aurora-core/src/aurora_platform/models/pilar_psicologia.py
++++ b/aurora-core/src/aurora_platform/models/pilar_psicologia.py
+@@ -2,10 +2,11 @@ from __future__ import annotations
+ 
+ from typing import Any, Dict, Optional
+ 
+-from aurora_platform.core.db_legacy import Base
+ from sqlalchemy import JSON, Integer, String, Text
+ from sqlalchemy.orm import Mapped, mapped_column
+ 
++from aurora_platform.core.db_legacy import Base
++
+ 
+ class PilarPsicologia(Base):
+     __tablename__ = "pilar_psicologia"
+diff --git a/aurora-core/src/aurora_platform/models/pilar_vendas.py b/aurora-core/src/aurora_platform/models/pilar_vendas.py
+index 47c8b525..b9eac122 100644
+--- a/aurora-core/src/aurora_platform/models/pilar_vendas.py
++++ b/aurora-core/src/aurora_platform/models/pilar_vendas.py
+@@ -2,10 +2,11 @@ from __future__ import annotations
+ 
+ from typing import Any, Dict, Optional
+ 
+-from aurora_platform.core.db_legacy import Base
+ from sqlalchemy import JSON, Integer, String, Text
+ from sqlalchemy.orm import Mapped, mapped_column
+ 
++from aurora_platform.core.db_legacy import Base
++
+ 
+ class PilarVendas(Base):
+     __tablename__ = "pilar_vendas"
+diff --git a/aurora-core/src/aurora_platform/routers/cliente_router.py b/aurora-core/src/aurora_platform/routers/cliente_router.py
+index d0e89700..72e2e839 100644
+--- a/aurora-core/src/aurora_platform/routers/cliente_router.py
++++ b/aurora-core/src/aurora_platform/routers/cliente_router.py
+@@ -1,8 +1,9 @@
+ from typing import List
+ 
++from fastapi import APIRouter, status
++
+ from aurora_platform.schemas import cliente_schema
+ from aurora_platform.services import cliente_service
+-from fastapi import APIRouter, status
+ 
+ # TODO: Implementar autenticação sem Firebase
+ 
+diff --git a/aurora-core/src/aurora_platform/services/auth_service.py b/aurora-core/src/aurora_platform/services/auth_service.py
+index b37d3f05..f49825a0 100644
+--- a/aurora-core/src/aurora_platform/services/auth_service.py
++++ b/aurora-core/src/aurora_platform/services/auth_service.py
+@@ -6,10 +6,11 @@ from datetime import datetime, timedelta
+ from pathlib import Path
+ from typing import Any, Dict, Optional
+ 
+-from aurora_platform.core.config import settings
+ from jose import JWTError, jwt
+ from passlib.context import CryptContext
+ 
++from aurora_platform.core.config import settings
++
+ __all__ = [
+     "verify_password",
+     "get_password_hash",
+diff --git a/aurora-core/tests/conftest.py b/aurora-core/tests/conftest.py
+index 2489e7c5..84d24fc1 100644
+--- a/aurora-core/tests/conftest.py
++++ b/aurora-core/tests/conftest.py
+@@ -1,11 +1,12 @@
+ import os
+ 
+ import pytest
+-from aurora_platform.main import app
+ from fastapi.testclient import TestClient
+ from sqlmodel import Session, SQLModel, create_engine
+ from sqlmodel.pool import StaticPool
+ 
++from aurora_platform.main import app
++
+ # Set testing environment
+ os.environ["TESTING"] = "1"
+ 
+diff --git a/aurora-core/tests/services/test_vertex_ai_adapter_smoke.py b/aurora-core/tests/services/test_vertex_ai_adapter_smoke.py
+index 4deb0f1c..919cee7d 100644
+--- a/aurora-core/tests/services/test_vertex_ai_adapter_smoke.py
++++ b/aurora-core/tests/services/test_vertex_ai_adapter_smoke.py
+@@ -1,6 +1,7 @@
+ import os
+ 
+ import pytest
++
+ from aurora_platform.services.llm_adapters import VertexAIAdapter
+ 
+ 
+diff --git a/aurora-core/tests/test_auth.py b/aurora-core/tests/test_auth.py
+index a377a51b..fcc5db1f 100644
+--- a/aurora-core/tests/test_auth.py
++++ b/aurora-core/tests/test_auth.py
+@@ -1,6 +1,7 @@
+-from aurora_platform.main import app
+ from fastapi.testclient import TestClient
+ 
++from aurora_platform.main import app
++
+ client = TestClient(app)
+ 
+ 
+diff --git a/aurora-core/tests/test_youtube_transcript_extraction.py b/aurora-core/tests/test_youtube_transcript_extraction.py
+index 116e2041..07012bf7 100644
+--- a/aurora-core/tests/test_youtube_transcript_extraction.py
++++ b/aurora-core/tests/test_youtube_transcript_extraction.py
+@@ -1,6 +1,7 @@
+ import os
+ 
+ import pytest
++
+ from aurora_platform.services.youtube_transcript_extraction_service import (
+     YoutubeTranscriptExtractionService,
+ )
+diff --git a/aurora-core/tests/unit/test_gemini_adapter.py b/aurora-core/tests/unit/test_gemini_adapter.py
+index 69640df4..4272ebbc 100644
+--- a/aurora-core/tests/unit/test_gemini_adapter.py
++++ b/aurora-core/tests/unit/test_gemini_adapter.py
+@@ -1,7 +1,8 @@
+ import pytest
+-from aurora_platform.services.llm_adapters import GeminiAdapter
+ from pydantic import SecretStr as V2SecretStr
+ 
++from aurora_platform.services.llm_adapters import GeminiAdapter
++
+ 
+ def test_gemini_adapter_key_types():
+     # Teste com SecretStr v2
+diff --git a/aurora-core/tests/unit/test_llm_phi3_adapter.py b/aurora-core/tests/unit/test_llm_phi3_adapter.py
+index 62cad95c..724b0929 100644
+--- a/aurora-core/tests/unit/test_llm_phi3_adapter.py
++++ b/aurora-core/tests/unit/test_llm_phi3_adapter.py
+@@ -1,4 +1,5 @@
+ import pytest
++
+ from aurora_platform.clients.adapters.llm_phi3_adapter import LLMPhi3Adapter
+ 
+ 
+diff --git a/aurora-platform/tests/smoke/test_hybrid_pdf_loader_smoke.py b/aurora-platform/tests/smoke/test_hybrid_pdf_loader_smoke.py
+index 90323a64..b098f6ba 100644
+--- a/aurora-platform/tests/smoke/test_hybrid_pdf_loader_smoke.py
++++ b/aurora-platform/tests/smoke/test_hybrid_pdf_loader_smoke.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import pytest
++
+ from aurora_platform.ingest import DocQuality
+ from aurora_platform.ingest import docling_pipeline as dl
+ from aurora_platform.modules.crawler.ingestion import load_pdf
+diff --git a/aurora-platform/tests/test_decision_invoke.py b/aurora-platform/tests/test_decision_invoke.py
+index 4e8b595f..830f2cd8 100644
+--- a/aurora-platform/tests/test_decision_invoke.py
++++ b/aurora-platform/tests/test_decision_invoke.py
+@@ -1,4 +1,5 @@
+ from fastapi.testclient import TestClient
++
+ from src.router.router_service import app
+ 
+ client = TestClient(app)
+diff --git a/aurora-platform/tests/test_hrm_invoke.py b/aurora-platform/tests/test_hrm_invoke.py
+index 64ce158b..0d5976dd 100644
+--- a/aurora-platform/tests/test_hrm_invoke.py
++++ b/aurora-platform/tests/test_hrm_invoke.py
+@@ -1,4 +1,5 @@
+ from fastapi.testclient import TestClient
++
+ from src.router.router_service import app
+ 
+ client = TestClient(app)
+diff --git a/aurora-platform/tests/test_router_invoke.py b/aurora-platform/tests/test_router_invoke.py
+index 3721283c..a903fd19 100644
+--- a/aurora-platform/tests/test_router_invoke.py
++++ b/aurora-platform/tests/test_router_invoke.py
+@@ -1,4 +1,5 @@
+ from fastapi.testclient import TestClient
++
+ from src.router.router_service import app
+ 
+ client = TestClient(app)
+diff --git a/tests/crawler/test_e2e_docx.py b/tests/crawler/test_e2e_docx.py
+index 6bd57bf2..9132e356 100644
+--- a/tests/crawler/test_e2e_docx.py
++++ b/tests/crawler/test_e2e_docx.py
+@@ -6,6 +6,7 @@ import sys
+ from pathlib import Path
+ 
+ import pytest
++
+ from aurora_platform.modules.crawler.pipeline import run_ingestion
+ 
+ 
+diff --git a/tests/crawler/test_e2e_pdf.py b/tests/crawler/test_e2e_pdf.py
+index 8318d2c8..1114b405 100644
+--- a/tests/crawler/test_e2e_pdf.py
++++ b/tests/crawler/test_e2e_pdf.py
+@@ -6,6 +6,7 @@ import sys
+ from pathlib import Path
+ 
+ import pytest
++
+ from aurora_platform.modules.crawler.pipeline import run_ingestion
+ 
+ 
+diff --git a/tests/crawler/test_fallback_without_extras.py b/tests/crawler/test_fallback_without_extras.py
+index 24123510..4c7a59db 100644
+--- a/tests/crawler/test_fallback_without_extras.py
++++ b/tests/crawler/test_fallback_without_extras.py
+@@ -3,6 +3,7 @@ from __future__ import annotations
+ import importlib.util
+ 
+ import pytest
++
+ from aurora_platform.modules.crawler.loaders.docx_loader import DocxLoader
+ from aurora_platform.modules.crawler.loaders.pdf_loader import PDFLoader
+ 
+diff --git a/tests/ingest/test_ingest_api.py b/tests/ingest/test_ingest_api.py
+index a41e1cb2..2762dc53 100644
+--- a/tests/ingest/test_ingest_api.py
++++ b/tests/ingest/test_ingest_api.py
+@@ -1,6 +1,7 @@
+-from aurora_platform.ingest.router import app
+ from fastapi.testclient import TestClient
+ 
++from aurora_platform.ingest.router import app
++
+ client = TestClient(app)
+ 
+ 
+diff --git a/tests/modules/crawler/test_smoke_dry_run_meta.py b/tests/modules/crawler/test_smoke_dry_run_meta.py
+index 5e3bb414..9da2f261 100644
+--- a/tests/modules/crawler/test_smoke_dry_run_meta.py
++++ b/tests/modules/crawler/test_smoke_dry_run_meta.py
+@@ -1,6 +1,7 @@
+ import os
+ 
+ import pytest
++
+ from aurora_platform.modules.crawler.rn_contacts.runner import crawl
+ 
+ pytestmark = pytest.mark.skipif(os.getenv("TESTING") != "1", reason="Set TESTING=1")
+diff --git a/tests/router/test_allow_list.py b/tests/router/test_allow_list.py
+index 3b565aca..4d6ef514 100644
+--- a/tests/router/test_allow_list.py
++++ b/tests/router/test_allow_list.py
+@@ -2,8 +2,9 @@
+ Testes de segurança para sistema de allow-list do AuroraRouter.
+ """
+ 
++from unittest.mock import mock_open, patch
++
+ import pytest
+-from unittest.mock import patch, mock_open
+ 
+ from aurora_platform.src.router.router_service import (
+     _allowed_module,
+diff --git a/tests/security/test_authorization.py b/tests/security/test_authorization.py
+index cf108328..36ee2b13 100644
+--- a/tests/security/test_authorization.py
++++ b/tests/security/test_authorization.py
+@@ -3,6 +3,7 @@ Testes de segurança para verificações de autorização.
+ """
+ 
+ import pytest
++
+ from aurora_platform.clients.factories.llm_factory import LLMFactory
+ from aurora_platform.core.security import require_permission
+ from aurora_platform.services.adapter_factory import AdapterFactory
+diff --git a/tests/security/test_path_traversal_protection.py b/tests/security/test_path_traversal_protection.py
+index 913057a2..00caf2e2 100644
+--- a/tests/security/test_path_traversal_protection.py
++++ b/tests/security/test_path_traversal_protection.py
+@@ -6,6 +6,7 @@ import tempfile
+ from pathlib import Path
+ 
+ import pytest
++
+ from aurora_platform.src.hrm.engine import _validate_rules_path as engine_validate_path
+ from aurora_platform.src.hrm.hrm_loader import _validate_rules_path, load_rules
+ 
+diff --git a/tests/services/test_vertex_ai_adapter_unit.py b/tests/services/test_vertex_ai_adapter_unit.py
+index deac8969..44ecf2e3 100644
+--- a/tests/services/test_vertex_ai_adapter_unit.py
++++ b/tests/services/test_vertex_ai_adapter_unit.py
+@@ -4,6 +4,7 @@ Unitários SEM rede para o VertexAIAdapter.
+ Cobrem caminhos de sucesso e erros mapeados (rate-limit/transient/auth).
+ """
+ import pytest
++
+ from aurora_platform.services.llm_adapters import VertexAIAdapter
+ from aurora_platform.services.llm_errors import (
+     AuroraAuthError,
+-- 
+2.50.1
+

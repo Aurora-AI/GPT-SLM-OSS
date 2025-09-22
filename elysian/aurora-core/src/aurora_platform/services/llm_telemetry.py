@@ -3,6 +3,7 @@
 Telemetria leve para adapters LLM: logs estruturados e span OTEL opcional.
 Não adiciona dependências obrigatórias.
 """
+
 import logging
 from contextlib import contextmanager
 from typing import Any, Dict, Optional
@@ -10,8 +11,20 @@ from typing import Any, Dict, Optional
 logger = logging.getLogger("aurora.llm")
 
 
-def log_ok(provider: str, model: str, lat_ms: int, attempts: int = 1, extra: Optional[Dict[str, Any]] = None) -> None:
-    payload = {"event": "llm_ok", "provider": provider, "model": model, "lat_ms": lat_ms, "attempts": attempts}
+def log_ok(
+    provider: str,
+    model: str,
+    lat_ms: int,
+    attempts: int = 1,
+    extra: Optional[Dict[str, Any]] = None,
+) -> None:
+    payload = {
+        "event": "llm_ok",
+        "provider": provider,
+        "model": model,
+        "lat_ms": lat_ms,
+        "attempts": attempts,
+    }
     if extra:
         payload.update(extra)
     logger.info(payload)

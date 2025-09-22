@@ -14,7 +14,9 @@ class ETPRequest(BaseModel):
     objetivo: str = Field(..., description="Objetivo do projeto")
     valor_estimado: Optional[float] = Field(None, description="Valor estimado da obra")
     prazo_estimado: Optional[int] = Field(None, description="Prazo estimado em dias")
-    documentos_referencia: Optional[List[str]] = Field(default=[], description="IDs dos documentos de referência")
+    documentos_referencia: Optional[List[str]] = Field(
+        default=[], description="IDs dos documentos de referência"
+    )
 
 
 class ETPResponse(BaseModel):

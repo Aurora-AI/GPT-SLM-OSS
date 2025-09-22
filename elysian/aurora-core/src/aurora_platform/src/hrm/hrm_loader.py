@@ -6,7 +6,9 @@ aurora-platform/src/hrm/hrm_loader.py and re-exports its public symbols.
 import importlib.util
 from pathlib import Path
 
-_real = Path(__file__).resolve().parents[5].parent / "aurora-platform" / "src" / "hrm" / "hrm_loader.py"
+_real = (
+    Path(__file__).resolve().parents[5].parent / "aurora-platform" / "src" / "hrm" / "hrm_loader.py"
+)
 if _real.exists():
     spec = importlib.util.spec_from_file_location("aurora_platform.src.hrm.hrm_loader", str(_real))
     if spec and spec.loader:

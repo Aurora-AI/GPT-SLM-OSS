@@ -24,7 +24,9 @@ MAX_DEPTH = int(os.getenv("CRAWLER_MAX_DEPTH", "1"))
 ALLOW_DISCOVERY = os.getenv("CRAWLER_DISCOVERY", "0") == "1"
 PAGE_LINK_CAP = int(os.getenv("CRAWLER_MAX_LINKS_PER_PAGE", "200"))
 DOMAIN_WHITELIST = {
-    domain.strip() for domain in os.getenv("CRAWLER_DOMAIN_WHITELIST", "").split(",") if domain.strip()
+    domain.strip()
+    for domain in os.getenv("CRAWLER_DOMAIN_WHITELIST", "").split(",")
+    if domain.strip()
 }
 
 _S3_BUCKET = os.getenv("CRAWLER_S3_BUCKET")
@@ -131,12 +133,7 @@ async def worker(
                 }
                 persist_markdown(document.text_md, metadata, options=PERSIST_OPTIONS)
 
-                if (
-                    discover_links
-                    and ALLOW_DISCOVERY
-                    and document.links
-                    and item.depth < MAX_DEPTH
-                ):
+                if discover_links and ALLOW_DISCOVERY and document.links and item.depth < MAX_DEPTH:
                     base_parts = urlsplit(url)
                     base = f"{base_parts.scheme}://{base_parts.netloc}"
                     inserted = 0

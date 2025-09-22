@@ -37,7 +37,9 @@ def show_status():
 
         if total_tasks > 0:
             sprint_progress = (completed_tasks / total_tasks) * 100
-            print(f"Progresso do Sprint: {sprint_progress:.2f}% ({completed_tasks}/{total_tasks} tarefas conclu√≠das)")
+            print(
+                f"Progresso do Sprint: {sprint_progress:.2f}% ({completed_tasks}/{total_tasks} tarefas conclu√≠das)"
+            )
 
         for task in tasks:
             task_id = task.get("id", "N/A")
@@ -45,7 +47,9 @@ def show_status():
             task_status = task.get("status", "N/A")
             task_progress = task.get("progress_percent", 0)
             task_epic = task.get("epic", "N/A")
-            print(f"  - [{task_status}] {task_id}: {task_name} (√âpico: {task_epic}) ({task_progress}%)")
+            print(
+                f"  - [{task_status}] {task_id}: {task_name} (√âpico: {task_epic}) ({task_progress}%)"
+            )
 
 
 def update_task(task_id_to_update, progress, status):
@@ -86,7 +90,9 @@ def find_next_task():
                     print(f"  NOME: {task.get('name')}")
                     print(f"  STATUS: {task.get('status')}")
                     return
-    print("üéâ Todas as tarefas do sprint atual foram conclu√≠das ou n√£o h√° sprints em andamento!")
+    print(
+        "üéâ Todas as tarefas do sprint atual foram conclu√≠das ou n√£o h√° sprints em andamento!"
+    )
 
 
 def main():
@@ -99,7 +105,9 @@ def main():
 
     parser_update = subparsers.add_parser("update", help="Atualiza o status de uma tarefa.")
     parser_update.add_argument("--task-id", required=True, help="O ID da tarefa a ser atualizada.")
-    parser_update.add_argument("--progress", type=int, help="O novo percentual de progresso (0-100).")
+    parser_update.add_argument(
+        "--progress", type=int, help="O novo percentual de progresso (0-100)."
+    )
     parser_update.add_argument("--status", help="O novo status (ex: EM ANDAMENTO, CONCLU√çDO).")
 
     subparsers.add_parser("next", help="Mostra a pr√≥xima tarefa a ser feita.")

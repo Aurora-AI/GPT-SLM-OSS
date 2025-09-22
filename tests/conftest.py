@@ -1,3 +1,21 @@
+"""Pytest configuration to ensure importable shims are available at collection.
+
+Some tests import deep-qualified names like
+`aurora_platform.src.router.router_service` during collection. Pytest's
+import-time path manipulation can make resolution differ from interactive
+probes. This conftest attempts to import the repo-local proxy module and
+register it under the fully-qualified name so `from ... import ...` works.
+"""
+import sys
+
+try:
+    # prefer the repo-local proxy under src/
+    from aurora_platform.src import router as _router_pkg  # noqa: F401
+    from aurora_platform.src.router import router_service as _rs  # noqa: F401
+    sys.modules.setdefault("aurora_platform.src.router.router_service", _rs)
+except Exception:
+    # Best-effort only; if this fails tests will surface the original error.
+    pass
 import os
 import sys
 import tempfile

@@ -80,7 +80,10 @@ class VectorStore:
         qdrant_filter = None
         if filter_metadata:
             qdrant_filter = Filter(
-                must=[FieldCondition(key=k, match=MatchValue(value=v)) for k, v in filter_metadata.items()]
+                must=[
+                    FieldCondition(key=k, match=MatchValue(value=v))
+                    for k, v in filter_metadata.items()
+                ]
             )
         results = self.client.search(
             collection_name=self.collection_name,

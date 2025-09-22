@@ -16,6 +16,7 @@ class DocxResult:
     @property
     def sha256(self) -> str:
         import hashlib as _h
+
         h = _h.sha256()
         h.update(self.content_markdown.encode("utf-8", errors="ignore"))
         return h.hexdigest()
@@ -74,7 +75,10 @@ class DocxLoader:
                         parts.append(txt)
                 if parts:
                     md = "\n\n".join(parts)
-        except Exception:
+        except ImportError:
+            # python-docx não está instalado, não podemos usar o fallback.
+            pass
+        except Exception:  # pragma: no cover
             # keep original md if python-docx not available or parsing fails
             pass
 

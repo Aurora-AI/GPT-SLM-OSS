@@ -24,6 +24,8 @@ jobs:
           python-version: "3.11"
       - name: Install Python dependencies
         uses: ./.github/actions/python-install
+        with:
+          with-dev: true
       - name: Install crawler extras (if any)
         if: matrix.extras == 'html+pdf+docx'
         shell: bash
@@ -38,4 +40,4 @@ jobs:
         env:
           PYTHONPATH: .
           TESTING: "1"
-        run: poetry run pytest -q tests/crawler
+        run: pytest -q tests/crawler

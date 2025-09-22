@@ -16,9 +16,7 @@ class ETPGeneratorService:
         return self._format_etp(ia_response)
 
     def _build_prompt(self, data: dict) -> str:
-        return (
-            f"Preencha o ETP para o cliente {data['nome_cliente']} com a necessidade: {data['descricao_necessidade']}."
-        )
+        return f"Preencha o ETP para o cliente {data['nome_cliente']} com a necessidade: {data['descricao_necessidade']}."
 
     def _call_ia_model(self, prompt: str) -> str:
         # Aqui você integraria com o modelo real

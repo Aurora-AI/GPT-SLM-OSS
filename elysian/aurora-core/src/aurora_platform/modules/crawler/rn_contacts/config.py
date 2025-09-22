@@ -23,7 +23,14 @@ KEYWORDS_BY_CATEGORY = {
     "licitacoes": ["licit", "pregao", "compras", "suprimentos", "contrat", "edital"],
     "administracao": ["administra", "planej", "finan", "meio ambiente", "semurb", "gestao"],
     "rh": ["recursos humanos", "rh", "pessoal"],
-    "secretariado": ["secretaria", "secretário", "secretaria adjunta", "gabinete", "diretoria", "diretor"],
+    "secretariado": [
+        "secretaria",
+        "secretário",
+        "secretaria adjunta",
+        "gabinete",
+        "diretoria",
+        "diretor",
+    ],
     "consorcios": ["consórcio", "consorcio", "intermunicipal"],
 }
 

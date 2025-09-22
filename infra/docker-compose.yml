@@ -1,0 +1,6 @@
+version: "3.9"
+services:
+  aurora_toolbelt:
+    build: { context: ../apps/aurora_toolbelt, dockerfile: Dockerfile }
+    ports:
+      - "8080:8080"

@@ -9,7 +9,9 @@ from sqlmodel import Field, SQLModel
 # --- Modelo Base ---
 # Contém os campos compartilhados por todos os outros schemas.
 class ClienteBase(SQLModel):
-    nome_principal: str = Field(index=True, description="O nome principal ou razão social do cliente.")
+    nome_principal: str = Field(
+        index=True, description="O nome principal ou razão social do cliente."
+    )
     cnpj: Optional[str] = Field(
         default=None,
         unique=True,

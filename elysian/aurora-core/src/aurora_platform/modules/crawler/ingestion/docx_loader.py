@@ -87,7 +87,11 @@ def _convert_with_markitdown(blob: bytes) -> LoadedDocument:
     text_md = _normalise_markdown(getattr(result, "text_content", "") or "")
     metadata: Dict[str, Any] = {
         "title": getattr(result, "title", None),
-        "headings": [getattr(h, "text", "").strip() for h in getattr(result, "headings", []) if getattr(h, "text", None)],
+        "headings": [
+            getattr(h, "text", "").strip()
+            for h in getattr(result, "headings", [])
+            if getattr(h, "text", None)
+        ],
     }
 
     assets: List[Asset] = []
@@ -117,7 +121,9 @@ def _convert_with_docx(blob: bytes) -> LoadedDocument:
             continue
         style_name = (getattr(paragraph.style, "name", "") or "").lower()
         if "heading" in style_name:
-            prefix = "#" * min(6, int(style_name.split()[-1]) if style_name.split()[-1].isdigit() else 1)
+            prefix = "#" * min(
+                6, int(style_name.split()[-1]) if style_name.split()[-1].isdigit() else 1
+            )
             blocks.append(f"{prefix} {text}")
             headings.append(text)
         elif "bullet" in style_name:
@@ -137,7 +143,10 @@ def _convert_with_docx(blob: bytes) -> LoadedDocument:
         if not rows:
             continue
         header = rows[0]
-        table_lines = ["| " + " | ".join(header) + " |", "| " + " | ".join(["---"] * len(header)) + " |"]
+        table_lines = [
+            "| " + " | ".join(header) + " |",
+            "| " + " | ".join(["---"] * len(header)) + " |",
+        ]
         for body_row in rows[1:]:
             table_lines.append("| " + " | ".join(body_row) + " |")
         blocks.append("\n".join(table_lines))
@@ -206,7 +215,7 @@ def _convert_with_zip(blob: bytes) -> LoadedDocument:
     headings: List[str] = []
 
     def paragraph_text(node: ET.Element) -> str:
-        return "".join((t.text or "") for t in node.findall('.//w:t', ns)).strip()
+        return "".join((t.text or "") for t in node.findall(".//w:t", ns)).strip()
 
     for child in body:
         tag = child.tag
@@ -215,7 +224,13 @@ def _convert_with_zip(blob: bytes) -> LoadedDocument:
             if not text:
                 continue
             style_node = child.find("w:pPr/w:pStyle", ns)
-            style_val = style_node.get("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}val", "") if style_node is not None else ""
+            style_val = (
+                style_node.get(
+                    "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}val", ""
+                )
+                if style_node is not None
+                else ""
+            )
             style_low = style_val.lower()
             if style_low.startswith("heading"):
                 try:
@@ -242,7 +257,10 @@ def _convert_with_zip(blob: bytes) -> LoadedDocument:
             if not rows:
                 continue
             header = rows[0]
-            table_lines = ["| " + " | ".join(header) + " |", "| " + " | ".join(["---"] * len(header)) + " |"]
+            table_lines = [
+                "| " + " | ".join(header) + " |",
+                "| " + " | ".join(["---"] * len(header)) + " |",
+            ]
             for body_row in rows[1:]:
                 table_lines.append("| " + " | ".join(body_row) + " |")
             blocks.append("\n".join(table_lines))

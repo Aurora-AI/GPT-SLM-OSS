@@ -90,7 +90,10 @@ except ModuleNotFoundError:  # pragma: no cover - minimal fallback for test envi
                 if isinstance(value, BaseModel):
                     value = value.model_dump(by_alias=by_alias)
                 elif isinstance(value, list):
-                    value = [item.model_dump(by_alias=by_alias) if isinstance(item, BaseModel) else item for item in value]
+                    value = [
+                        item.model_dump(by_alias=by_alias) if isinstance(item, BaseModel) else item
+                        for item in value
+                    ]
                 elif isinstance(value, dict):
                     value = {
                         k: v.model_dump(by_alias=by_alias) if isinstance(v, BaseModel) else v
@@ -98,5 +101,6 @@ except ModuleNotFoundError:  # pragma: no cover - minimal fallback for test envi
                     }
                 payload[key] = value
             return payload
+
 
 __all__ = ["BaseModel", "ConfigDict", "Field"]

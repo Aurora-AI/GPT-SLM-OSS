@@ -5,6 +5,10 @@ inputs:
     description: Extra args passed to pip install (optional)
     required: false
     default: ""
+  with-dev:
+    description: Include dev dependencies (default false)
+    required: false
+    default: "false"
 runs:
   using: "composite"
   steps:
@@ -55,7 +59,11 @@ runs:
       run: |
         set -euo pipefail
         python -m pip install poetry-plugin-export || poetry self add 'poetry-plugin-export@^1.6.0' || true
-        poetry export -f requirements.txt --without-hashes -o requirements.txt
+        if [ "${{ inputs.with-dev }}" = "true" ]; then
+          poetry export -f requirements.txt --without-hashes --with dev -o requirements.txt
+        else
+          poetry export -f requirements.txt --without-hashes -o requirements.txt
+        fi
         python -m pip install -r requirements.txt ${{ inputs.extra-args }}
 
     - name: Fallback poetry install --no-root

@@ -89,7 +89,11 @@ def run_consumer():
             if msg.error():
                 raise KafkaException(msg.error())
 
-            v = json.loads(msg.value()) if isinstance(msg.value(), (bytes, bytearray)) else msg.value()
+            v = (
+                json.loads(msg.value())
+                if isinstance(msg.value(), (bytes, bytearray))
+                else msg.value()
+            )
             v["_hash"] = event_hash(v)
 
             if msg.topic() == "kg.entity.upsert":

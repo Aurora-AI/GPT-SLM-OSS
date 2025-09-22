@@ -5,55 +5,60 @@ que pode tentar importar 'aurora_platform.src.router'.
 
 import importlib
 import sys
-from pathlib import Path
+import types
 
-# Tenta importar o módulo 'src.router' diretamente.
-# Isto funcionará se o PYTHONPATH estiver configurado corretamente (incluindo a raiz do projeto)
-# e se os pacotes placeholder na raiz tiverem sido removidos/renomeados.
-try:
-    # Tenta importar o módulo 'src.router' que deve ser o caminho preferencial.
-    importlib.import_module("src.router")
-    # Se bem-sucedido, o Python agora conhece 'src' como um pacote de topo.
-    # Importa explicitamente submódulos que os testes geralmente referenciam
-    # e cria aliases no sys.modules para os nomes legados.
-    try:
-        importlib.import_module("src.router.router_service")
-    except ImportError:
-        # Não crítico — apenas tenta carregar o submódulo se disponível.
-        pass
+# ModuleType-based lazy module so Python's import machinery (and `from .. import`)
+# semantics work as expected. The real implementation (router.router_service)
+# is only imported when attributes are accessed.
 
-    # Mapeia o pacote pai e quaisquer submódulos carregados para os nomes legados
-    for name, mod in list(sys.modules.items()):
-        if name == "src.router":
-            sys.modules["aurora_platform.src.router"] = mod
-        elif name.startswith("src.router."):
-            legacy_name = "aurora_platform." + name
-            sys.modules[legacy_name] = mod
 
-except ImportError:
-    # Se a importação direta falhar, recorre a uma carga manual como fallback.
-    # Este bloco é uma salvaguarda para ambientes de CI ou locais onde o sys.path
-    # pode não estar configurado de forma ideal.
-    try:
-        # Define o caminho explícito para a implementação real do router.
-        # Isto pressupõe uma estrutura de diretórios conhecida.
-        # O __file__ deste shim aponta para .../aurora-core/src/aurora_platform/src/router/__init__.py
-        # Portanto, subimos 4 níveis para chegar a 'aurora-core/src'
-        # e depois descemos para a implementação real.
-        core_root = Path(__file__).parent.parent.parent.parent.parent
-        implementation_path = core_root.parent / "aurora-platform" / "src" / "router"
+class _LazyRouterModule(types.ModuleType):
+    def __init__(self, name: str):
+        super().__init__(name)
+        self._loaded = False
+        self._mod = None
 
-        # Adiciona a implementação ao sys.path para torná-la importável.
-        sys.path.insert(0, str(implementation_path.parent))
+    def _load(self):
+        if self._loaded:
+            return
+        self._loaded = True
+        try:
+            # Ensure top-level 'router' package and its submodule are importable
+            importlib.import_module('router')
+            importlib.import_module('router.router_service')
+            self._mod = sys.modules.get(
+                'router') or sys.modules.get('router.router_service')
+        except Exception:
+            raise
 
-        # Importa os submódulos necessários.
-        from router import router_service
+    def __getattr__(self, item):
+        # Delegate attribute access to the real module after loading
+        self._load()
+        if self._mod is None:
+            raise ImportError('router implementation could not be loaded')
+        return getattr(self._mod, item)
 
-        # Cria os aliases necessários no sys.modules para que outros scripts possam encontrá-los
-        # usando os caminhos de importação esperados.
-        sys.modules["aurora_platform.src.router"] = sys.modules["router"]
-        sys.modules["aurora_platform.src.router.router_service"] = router_service
 
-    except (ImportError, FileNotFoundError):
-        # Se o fallback também falhar, levanta uma exceção clara para facilitar a depuração.
-        raise ImportError("Falha ao carregar o shim do router: não foi possível encontrar a implementação.")
+# Create module instances for the package and submodule names so importlib
+# returns a proper module object which proxies to the real implementation.
+pkg_name = __name__
+submod_name = pkg_name + ".router_service"
+if pkg_name not in sys.modules:
+    pkg_mod = _LazyRouterModule(pkg_name)
+    # mark as package
+    pkg_mod.__path__ = []
+    sys.modules[pkg_name] = pkg_mod
+else:
+    pkg_mod = sys.modules[pkg_name]
+    # If the legacy top-level 'router' package exists on sys.path, map it to the
+    # legacy import path so importlib can find router.router_service under the
+    # aurora package structure.
+    if 'router' in sys.modules:
+        sys.modules[pkg_name] = sys.modules['router']
+        pkg_mod = sys.modules[pkg_name]
+# Do NOT pre-populate sys.modules[submod_name]. Allow importlib to locate
+# and load the real submodule (router.router_service) from the legacy
+# implementation path. The package-level lazy module will handle attribute
+# access for `aurora_platform.src.router.router_service` (e.g. via
+# `aurora_platform.src.router.router_service` attribute access), while
+# importlib will be free to import the real module when requested.

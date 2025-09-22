@@ -26,7 +26,9 @@ def load_mission(path: str) -> Dict[str, Any]:
             raise ValueError(f"mission missing required key: {k}")
     if data["objective"] not in ALLOWED_OBJECTIVES:
         raise ValueError(f"objective must be one of {sorted(ALLOWED_OBJECTIVES)}")
-    if not isinstance(data["topics"], list) or not all(isinstance(t, str) and t.strip() for t in data["topics"]):
+    if not isinstance(data["topics"], list) or not all(
+        isinstance(t, str) and t.strip() for t in data["topics"]
+    ):
         raise ValueError("topics must be a non-empty list[str]")
     if not isinstance(data["entities"], list) or not data["entities"]:
         raise ValueError("entities must be a non-empty list")

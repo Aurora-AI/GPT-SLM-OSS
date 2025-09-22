@@ -13,7 +13,9 @@ from aurora_platform.services.llm_adapters import VertexAIAdapter
 def test_vertex_ai_adapter_smoke():
     project_id = os.getenv("GCP_PROJECT_ID") or os.getenv("AURORA_VERTEX_PROJECT")
     location = os.getenv("GCP_LOCATION") or os.getenv("AURORA_VERTEX_LOCATION") or "us-central1"
-    model_name = os.getenv("GCP_MODEL_NAME") or os.getenv("AURORA_VERTEX_MODEL") or "gemini-1.5-flash"
+    model_name = (
+        os.getenv("GCP_MODEL_NAME") or os.getenv("AURORA_VERTEX_MODEL") or "gemini-1.5-flash"
+    )
     creds_json = os.getenv("GCP_SERVICE_ACCOUNT_JSON")
 
     assert project_id, "GCP_PROJECT_ID/AURORA_VERTEX_PROJECT é obrigatório para o smoke test"

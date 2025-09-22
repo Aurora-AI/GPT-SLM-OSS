@@ -9,9 +9,7 @@ from typing import Dict, Optional, Tuple
 
 import requests
 
-DEFAULT_UA = os.getenv(
-    "AURORA_CRAWLER_UA", "AuroraCrawler/1.0 (+https://aurora.local)"
-)
+DEFAULT_UA = os.getenv("AURORA_CRAWLER_UA", "AuroraCrawler/1.0 (+https://aurora.local)")
 
 _TRANSIENT_STATUSES = {429, 500, 502, 503, 504}
 
@@ -56,5 +54,5 @@ def fetch_url(
         except Exception:
             if attempt >= max_retries:
                 raise
-            sleep_for = (2 ** attempt) * backoff_base + random.uniform(0, 0.5)
+            sleep_for = (2**attempt) * backoff_base + random.uniform(0, 0.5)
             time.sleep(sleep_for)

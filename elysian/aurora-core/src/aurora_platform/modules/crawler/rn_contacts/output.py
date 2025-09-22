@@ -87,7 +87,10 @@ def write_google_csv(out_dir: str, records: List[Dict[str, Any]]) -> str:
 
 
 def write_outputs(
-    base_dir: str, records: List[Dict[str, Any]], meta: Dict[str, Any], mission_name: Optional[str] = None
+    base_dir: str,
+    records: List[Dict[str, Any]],
+    meta: Dict[str, Any],
+    mission_name: Optional[str] = None,
 ) -> Dict[str, str]:
     """Write outputs in missionized structure.
 
@@ -131,4 +134,9 @@ def write_outputs(
     with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
 
-    return {"jsonl": jsonl_path, "csv": csv_raw_path, "manifest": meta_path, "google_csv": google_csv_path}
+    return {
+        "jsonl": jsonl_path,
+        "csv": csv_raw_path,
+        "manifest": meta_path,
+        "google_csv": google_csv_path,
+    }

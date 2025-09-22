@@ -14,7 +14,9 @@ class IngestRequest(BaseModel):
     """Schema for document ingestion requests."""
 
     content: str = Field(..., min_length=1, max_length=1000000, description="Document content")
-    document_type: Optional[str] = Field("text", regex=r"^[a-zA-Z0-9_-]+$", description="Document type")
+    document_type: Optional[str] = Field(
+        "text", regex=r"^[a-zA-Z0-9_-]+$", description="Document type"
+    )
     metadata: Optional[Dict[str, Any]] = Field(None, description="Document metadata")
 
     @validator("content")

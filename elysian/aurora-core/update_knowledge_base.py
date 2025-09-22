@@ -50,7 +50,9 @@ def document_technology(name, version, description, commands, links):
             "- **Principais comandos:**",
             "- **Principais comandos:**\n  - " + "\n  - ".join(commands),
         )
-        content = content.replace("- **Links úteis:**", "- **Links úteis:**\n  - " + "\n  - ".join(links))
+        content = content.replace(
+            "- **Links úteis:**", "- **Links úteis:**\n  - " + "\n  - ".join(links)
+        )
         with open(path, "w", encoding="utf-8") as f:
             f.write(content)
         logging.info(f"Documentação de tecnologia criada: {filename}")

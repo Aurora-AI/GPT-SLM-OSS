@@ -3,6 +3,7 @@ This stub is used only to enable local testing when real 'docling' package
 is not installed. It provides a convert(path) method returning an object
 with a `.document.export_to_markdown()` method.
 """
+
 from __future__ import annotations
 
 import os

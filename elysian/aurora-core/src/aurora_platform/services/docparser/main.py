@@ -73,7 +73,9 @@ async def ingest_by_url(payload: dict):
         raise HTTPException(status_code=400, detail="URL ausente")
     # In test mode, avoid external network calls by returning a local fixture for example.com
     if os.getenv("TESTING") == "1" and url.startswith("http://example.com/"):
-        sample_path = Path(__file__).resolve().parents[4] / "tests" / "crawler" / "fixtures" / "sample.pdf"
+        sample_path = (
+            Path(__file__).resolve().parents[4] / "tests" / "crawler" / "fixtures" / "sample.pdf"
+        )
         if sample_path.exists():
             content = sample_path.read_bytes()
         else:
@@ -100,8 +102,12 @@ async def ingest_by_url(payload: dict):
 
 # Also expose endpoints at root for backward compatibility/tests
 root_router = APIRouter()
-root_router.add_api_route("/ingest", ingest_document, methods=["POST"], response_model=IngestResponse)
-root_router.add_api_route("/ingest/url", ingest_by_url, methods=["POST"], response_model=IngestResponse)
+root_router.add_api_route(
+    "/ingest", ingest_document, methods=["POST"], response_model=IngestResponse
+)
+root_router.add_api_route(
+    "/ingest/url", ingest_by_url, methods=["POST"], response_model=IngestResponse
+)
 
 
 def create_app() -> FastAPI:

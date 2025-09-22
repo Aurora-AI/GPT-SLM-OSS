@@ -10,7 +10,9 @@ from .hybrid import Hit
 
 class CrossEncoderReranker:
     def __init__(self, model_name: str | None = None):
-        self.model_name = model_name or os.getenv("RERANK_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2")
+        self.model_name = model_name or os.getenv(
+            "RERANK_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2"
+        )
         self.model = CrossEncoder(self.model_name)
 
     def rerank(self, query: str, hits: List[Hit], top_k: int = 10) -> List[Hit]:

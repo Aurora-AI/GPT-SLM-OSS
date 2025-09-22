@@ -48,7 +48,9 @@ class AgentProfilingService:
                     resp = mock_llm_call(model, problem.get("prompt", ""))
                     latency = time.time() - start
                     token_cost = len(problem.get("prompt", "").split()) + len(resp.split())
-                    success = self._validate_response(resp, problem.get("expected_output_pattern", ""))
+                    success = self._validate_response(
+                        resp, problem.get("expected_output_pattern", "")
+                    )
                     results.append(
                         {
                             "timestamp": timestamp,
@@ -87,12 +89,22 @@ class AgentProfilingService:
                 report += f"### Categoria: {cat}\n"
                 if not lista:
                     continue
-                latencias = [entry.get("latency", 0) for entry in lista if entry.get("latency") is not None]
-                custos = [entry.get("token_cost", 0) for entry in lista if entry.get("token_cost") is not None]
+                latencias = [
+                    entry.get("latency", 0) for entry in lista if entry.get("latency") is not None
+                ]
+                custos = [
+                    entry.get("token_cost", 0)
+                    for entry in lista
+                    if entry.get("token_cost") is not None
+                ]
                 success_count = sum(1 for entry in lista if entry.get("success"))
                 total = len(lista)
                 temps = sorted(
-                    {str(entry.get("temperature")) for entry in lista if entry.get("temperature") is not None}
+                    {
+                        str(entry.get("temperature"))
+                        for entry in lista
+                        if entry.get("temperature") is not None
+                    }
                 )
                 report += f"- Total de testes: {total}\n"
                 report += f"- Sucesso: {success_count}/{total}\n"
